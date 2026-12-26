@@ -72,3 +72,10 @@ hashtag generator, posting planner, SRT/VTT import and export.
 
 A free OpusClip alternative, Vizard alternative and Submagic alternative
 for podcasters, gamers, Urdu news creators and motivation channels.
+
+## Phase 2 (2026-12-26)
+
+Face-tracking auto-reframe, background blur/replace/remove, Kokoro AI
+voiceover, audio denoise + EQ + voice effects, 18 filters/LUTs with color
+sliders, one-tap template packs (Viral, Podcast, Urdu News, Gaming,
+Motivation, Lecture), face-safe captions. Models download lazily on tap.
