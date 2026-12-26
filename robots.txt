@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abdulhadi30211.github.io/clipzylo-public-clipper/sitemap.xml

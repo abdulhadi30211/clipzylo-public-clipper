@@ -55,3 +55,20 @@ Phase 2 planned: face-tracking crop, background blur/replace, AI voiceover.
 - Searchable gallery, favorites, random style, keyword auto-color,
   emoji toggle, safe-zone guides, 8 caption animations
 - Hook/thumbnail style presets, effects sliders, quality check panel
+
+## Free AI Video Clipper — Auto Captions, Viral Shorts Maker, No Watermark
+
+**Live tool: https://abdulhadi30211.github.io/clipzylo-public-clipper/**
+
+Turn long videos into viral YouTube Shorts, TikTok and Instagram Reels —
+100% free, no sign-up, no watermark, no credits. Your video never leaves
+your device.
+
+Features: Whisper AI auto captions (English, Urdu, Hindi), 180 caption
+styles (36 trending viral), AI best clips with virality score, prompt-to-clip,
+silence and filler removal, text-based editing, B-roll overlay, brand kit,
+split/blurred/gameplay layouts, caption translation, thumbnail maker,
+hashtag generator, posting planner, SRT/VTT import and export.
+
+A free OpusClip alternative, Vizard alternative and Submagic alternative
+for podcasters, gamers, Urdu news creators and motivation channels.
