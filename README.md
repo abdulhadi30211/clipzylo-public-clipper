@@ -46,3 +46,12 @@ Made for the ClipZylo community.
 - Project autosave + JSON export/import
 
 Phase 2 planned: face-tracking crop, background blur/replace, AI voiceover.
+
+## Caption Pack (2026-12-26)
+
+- 180 caption styles: 36 Trending Viral + Karaoke, Bold, Neon/Glow,
+  Minimal, News, Gaming, Motivation, Podcast, Urdu/RTL, Retro, Luxury,
+  Kids/Fun, Horror, Sports
+- Searchable gallery, favorites, random style, keyword auto-color,
+  emoji toggle, safe-zone guides, 8 caption animations
+- Hook/thumbnail style presets, effects sliders, quality check panel

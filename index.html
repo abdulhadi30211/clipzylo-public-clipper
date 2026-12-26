@@ -186,6 +186,28 @@
   input[type=password]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;
     padding:12px 14px;min-height:46px}
   .srVideo{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+  /* ---------- caption library / upgrades ---------- */
+  .styleGrid{max-height:540px;overflow-y:auto;padding:4px 2px;scrollbar-width:thin}
+  .styleBtn{position:relative;cursor:pointer}
+  .styleBtn .sample{border-radius:8px;padding:4px 6px}
+  .styleBtn .scat{display:block;margin-top:3px;font-size:11px;color:#7e8aa3;font-weight:600}
+  .favStar{position:absolute;top:4px;right:6px;font-size:17px;color:#5b6a85;line-height:1;padding:4px}
+  .favStar.on{color:#ffd166}
+  .catChips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+  .catChips button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;
+    padding:8px 13px;font-weight:700;font-size:13px;min-height:38px}
+  .catChips button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .styleTools{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:8px}
+  @media (max-width:560px){.styleTools{grid-template-columns:1fr 1fr}.styleTools input{grid-column:1/-1}}
+  .styleTools .btn{padding:10px 14px}
+  .cand img.cthumb{flex:none;width:52px;height:84px;object-fit:cover;border-radius:10px;background:#000}
+  .cand .score{width:50px;height:50px;font-size:17px}
+  .qRow{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--panel2);
+    border-radius:12px;padding:11px 13px;margin-top:9px;line-height:1.45}
+  .qBadge{flex:none;font-weight:900;font-size:12px;border-radius:999px;padding:4px 10px;margin-top:1px}
+  .qBadge.pass{background:var(--accent);color:var(--accent-ink)}
+  .qBadge.warn{background:#ffd166;color:#0a0d13}
+  .qRow small{display:block;color:var(--muted)}
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -199,13 +221,14 @@
     </div>
     <h1>Turn any video into a <span class="hl">vertical clip</span> — free, in your browser.</h1>
     <p class="lead">Pick a video from your phone or computer. AI finds the best moments, writes timed
-      captions, removes silences and scores each clip — then you download a ready-to-post 9:16 clip
+      captions in 180 styles (36 trending viral), removes silences and scores each clip — then you download a ready-to-post 9:16 clip
       for Shorts, Reels and TikTok. No sign-up. No watermark. No payment — ever.</p>
     <div class="badges">
       <span class="badge"><b>100% free</b> forever</span>
       <span class="badge">🤖 AI auto-captions</span>
       <span class="badge">🔥 Virality score</span>
       <span class="badge">✂️ Silence removal</span>
+      <span class="badge">🎨 <b id="styleBadge">180</b> caption styles · <b id="trendBadge">36</b> trending viral</span>
       <span class="badge">No sign-up</span>
       <span class="badge">No watermark</span>
       <span class="badge">9:16 · 1:1 · 16:9</span>
@@ -287,6 +310,13 @@
         <button class="btn violet" id="bestClipsBtn" disabled style="width:100%">🔥 Make best clips</button>
         <div class="miniBar" id="scanBar"><i id="scanFill"></i></div>
         <p class="hint" id="scanMsg" aria-live="polite">Pehle AI captions bana lein to score aur behtar hota hai — transcript ke hook words bhi ginay jate hain.</p>
+        <div class="row2">
+          <div><label class="f" for="candSort">Sort candidate clips</label>
+            <select id="candSort"><option value="score">Best score first</option>
+            <option value="duration">Shortest first</option><option value="start">Earliest first</option></select></div>
+          <div><label class="f">Settings for all</label>
+            <button class="btn ghost" id="candApplyAll" type="button" style="width:100%">Apply current style + effects to all</button></div>
+        </div>
         <div id="candList"></div>
         <p class="hint">Score sirf signals par based ek <b>estimate</b> hai — viral hone ki guarantee nahi.
           Preview dekh kar final faisla khud karein.</p>
@@ -316,12 +346,17 @@
           Kisi word ko rang dena ho to use <b>*stars*</b> mein likhein, maslan <b>*amazing*</b>.</p>
         <label class="f" for="hookText">Hook title (first 2 seconds)</label>
         <input type="text" id="hookText" maxlength="70" placeholder="Wait for the ending…">
+        <label class="f" for="hookStyleSel">Hook title style (poori library se)</label>
+        <select id="hookStyleSel"></select>
+        <label class="check"><input type="checkbox" id="applyHookStyle">
+          <span>Caption style hook par bhi lagao<small>Jo caption style select karein, hook title bhi usi style mein hoga.</small></span></label>
         <label class="f" for="capText">Captions — one line per thought</label>
         <textarea id="capText" placeholder="You will not *believe* this&#10;Watch till the *end*"></textarea>
         <div class="row2">
           <div>
             <label class="f">Caption position</label>
             <div class="seg" id="capPos" role="group" aria-label="Caption position">
+              <button type="button" data-pos="top">Top</button>
               <button type="button" data-pos="center" class="on">Center</button>
               <button type="button" data-pos="lower">Lower</button>
             </div>
@@ -331,17 +366,46 @@
             <input type="range" id="capSize" min="0.7" max="1.5" step="0.05" value="1" aria-label="Caption size">
           </div>
         </div>
-        <label class="f">Keyword color</label>
+        <label class="f">Keyword color override</label>
         <div class="swatches" id="capThemes" role="group" aria-label="Keyword color">
-          <button type="button" data-color="#ffe600" class="on" style="background:#ffe600" aria-label="Yellow">Aa</button>
+          <button type="button" data-color="" class="on" style="background:linear-gradient(135deg,#ffe600,#ff4747,#38c8ff)" aria-label="Style color">Aa</button>
+          <button type="button" data-color="#ffe600" style="background:#ffe600" aria-label="Yellow">Aa</button>
           <button type="button" data-color="#3dff6e" style="background:#3dff6e" aria-label="Green">Aa</button>
           <button type="button" data-color="#ff4747" style="background:#ff4747" aria-label="Red">Aa</button>
           <button type="button" data-color="#ffffff" style="background:#ffffff" aria-label="White">Aa</button>
           <button type="button" data-color="#38c8ff" style="background:#38c8ff" aria-label="Blue">Aa</button>
         </div>
-        <label class="f">Caption style pack — tap to preview live</label>
+        <label class="f">🎨 Caption style library — <span id="styleCount">180 styles</span>, tap to preview live</label>
+        <div class="styleTools">
+          <input type="search" id="styleSearch" placeholder="🔍 Style search karein… (neon, karaoke, gold)" aria-label="Search caption styles"
+            style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:46px;width:100%">
+          <button class="btn ghost" id="randomStyleBtn" type="button">🎲 Random</button>
+          <button class="btn ghost" id="favStyleBtn" type="button">☆ Favorite</button>
+        </div>
+        <div class="catChips" id="styleCats" role="group" aria-label="Style categories"></div>
+        <p class="hint" id="styleInfo" aria-live="polite"></p>
         <div class="styleGrid" id="styleGrid" role="group" aria-label="Caption styles"></div>
-        <p class="hint">Numbers (100, 5, 2026) khud keyword color mein rang jate hain. Style preview canvas par foran nazar aata hai.</p>
+        <div class="btnRow"><button class="btn ghost" id="styleMoreBtn" type="button" style="display:none">Show more styles</button></div>
+        <div class="row2">
+          <div><label class="f" for="maxWords">Max words per line: <span id="maxWordsVal">3</span></label>
+            <input type="range" id="maxWords" min="1" max="6" step="1" value="3" aria-label="Max words per line"></div>
+          <div><label class="f" for="lineCount">Lines: <span id="lineCountVal">1</span></label>
+            <input type="range" id="lineCount" min="1" max="3" step="1" value="1" aria-label="Caption lines"></div>
+        </div>
+        <div class="row2">
+          <div><label class="f" for="strokeRange">Outline / stroke</label>
+            <input type="range" id="strokeRange" min="0" max="2" step="0.1" value="1" aria-label="Caption stroke"></div>
+          <div><label class="f" for="pillSel">Background pill</label>
+            <select id="pillSel"><option value="style">Style default</option>
+            <option value="on">Always on</option><option value="off">Always off</option></select></div>
+        </div>
+        <label class="check"><input type="checkbox" id="autoKwChk" checked>
+          <span>Keyword auto-color<small>Numbers, paisa ($100, Rs 500), naam aur power words (amazing, secret, free…) khud rang jate hain. *stars* bhi chalta hai.</small></span></label>
+        <label class="check"><input type="checkbox" id="emojiChk">
+          <span>Emoji auto-insert on keywords<small>Keyword ke saath matching emoji (🔥💰😱) khud lag jata hai.</small></span></label>
+        <label class="check"><input type="checkbox" id="safeZoneChk">
+          <span>Caption safe-zone guides<small>Shorts/Reels/TikTok ke buttons aur neeche wali UI ki jagah preview par dikhti hai — export mein nahi aati.</small></span></label>
+        <p class="hint">Har style preview aur export dono mein bilkul ek jaisa render hota hai — animation samait.</p>
       </section>
 
       <!-- 5 AI auto captions -->
@@ -394,8 +458,20 @@
           <span>Slow punch zoom<small>Clip ke doran camera ahista ahista zoom-in hota hai.</small></span></label>
         <label class="check"><input type="checkbox" id="fxFlash">
           <span>Flash at start<small>Shuru mein ek chhoti si white flash — scroll rokne ke liye.</small></span></label>
+        <label class="f" for="punchRange">Punch zoom intensity: <span id="punchVal">12%</span></label>
+        <input type="range" id="punchRange" min="0" max="35" step="1" value="12" aria-label="Punch zoom intensity">
+        <label class="check"><input type="checkbox" id="fxShake">
+          <span>Impact shake<small>Clip ke shuru mein halki si camera shake — scroll rokne ke liye.</small></span></label>
+        <label class="check"><input type="checkbox" id="fxRamp">
+          <span>Speed ramp<small>Shuru aur ending slow, darmiyan tez — retention ke liye. Awaaz ki pitch bhi badal sakti hai.</small></span></label>
+        <label class="check"><input type="checkbox" id="fxLoop">
+          <span>Loop ending<small>Aakhri second mein “↻ WATCH AGAIN” aur halka zoom — dobara dekhne ka ishara.</small></span></label>
         <label class="check"><input type="checkbox" id="fxBar" checked>
           <span>Progress bar<small>Neeche patli si bar jo dikhati hai clip kitna reh gaya.</small></span></label>
+        <label class="f" for="barStyle">Progress bar style</label>
+        <select id="barStyle"><option value="classic">Classic lime</option>
+          <option value="gradient">Gradient violet → lime</option>
+          <option value="segments">Segments / dots</option></select>
       </section>
 
       <!-- 7 audio polish -->
@@ -457,6 +533,10 @@
           <button type="button" data-color="#ff4747" style="background:#ff4747" aria-label="Red">Aa</button>
           <button type="button" data-color="#38c8ff" style="background:#38c8ff" aria-label="Blue">Aa</button>
         </div>
+        <label class="f" for="thumbStyleSel">Thumbnail text style (caption library se)</label>
+        <select id="thumbStyleSel"></select>
+        <label class="check"><input type="checkbox" id="thumbAnnotChk">
+          <span>Arrow + circle annotation<small>Laal teer aur daira jo nazar ko subject ki taraf le jata hai.</small></span></label>
         <label class="f">Thumbnail size</label>
         <div class="seg" id="thumbSizes" role="group" aria-label="Thumbnail size">
           <button type="button" data-size="1280x720" class="on">1280×720 (YouTube)</button>
@@ -471,6 +551,15 @@
           <button class="btn" id="thumbDownloadBtn" disabled>⬇ Download thumbnail PNG</button>
         </div>
         <p class="hint" id="thumbMsg">Video select karke frame chunein — text hook se khud aa jayega agar khaali chhoda.</p>
+      </section>
+
+      <!-- quality gates -->
+      <section class="card">
+        <h2><span class="step">✓</span> Quality check — export se pehle</h2>
+        <p class="sub">Blur, black frame, awaaz ki bulandi aur caption coverage ki fori jaanch.
+          Ye sirf mashwara hai — export phir bhi ho sakta hai.</p>
+        <button class="btn ghost" id="qualityBtn" disabled style="width:100%">✔ Run quality check</button>
+        <div id="qualityList" aria-live="polite"></div>
       </section>
 
       <!-- 9 export -->
@@ -565,6 +654,7 @@
       <li><b>Export format browser par depend karta hai:</b> jahan browser support kare wahan MP4, warna WebM milega — format hamesha saaf likha nazar aayega. WebM YouTube/TikTok par upload ho jata hai.</li>
       <li><b>Export quality</b> aap ke device aur original video par depend karti hai. Export ke doran tab open rakhein.</li>
       <li><b>AI auto-captions</b> pehli dafa model download karte hain (Tiny ≈40&nbsp;MB, Base zyada) aur aap ke device par chalte hain — slow phone par waqt lagega, aur Urdu/Hindi mein ghaltiyan ho sakti hain, transcript check karke edit kar lein. Internet sirf model download ke liye chahiye, video upload kabhi nahi hoti.</li>
+      <li><b>Caption styles:</b> 180 styles (36 trending viral) preview aur export mein ek jaise render hote hain. Kuch fonts aap ke device ke system fonts par depend karte hain, is liye doosre device par halka farq aa sakta hai.</li>
       <li><b>Virality score</b> awaaz/scene/transcript signals par based estimate hai, guarantee nahi.</li>
       <li><b>Gemini key</b> optional hai. Use karein to hook/transcript text Google ko jata hai (video nahi) aur Google ki free-tier limits lagti hain. Bina key ke sab kuch local chalta hai.</li>
       <li>Silence removal aur loudness analysis ke liye video ki awaaz browser mein decode hoti hai — bohat bari files (250&nbsp;MB+) par ye steps mana kar sakte hain, baqi tool phir bhi chalega.</li>
@@ -584,7 +674,11 @@ var state = {
   file:null, objectUrl:null, duration:0, start:0, end:0, preset:25,
   aspect:"9:16", pan:0, zoom:1, capPos:"center", capSize:1, capColor:"#ffe600",
   groups:[], exporting:false, exportCancel:false, muted:false,
-  capStyle:"beast", cues:null, transcript:[], removeSilences:false,
+  capStyle:"mrbeast-glow", cues:null, maxWords:3, lineCount:1, strokeScale:1,
+  pill:"style", emojiAuto:false, autoKw:true, safeZones:false, applyHook:false,
+  hookStyle:"same", thumbStyle:"same", thumbAnnot:false, capColorOverride:false,
+  styleCat:"Trending Viral", styleQuery:"", styleLimit:48, favStyles:[], recentStyles:[],
+  candSort:"score", candSettings:null, transcript:[], removeSilences:false,
   segments:null, silenceSaved:0, energy:null, scene:null, candidates:[],
   loudness:null, musicUrl:null, thumbColor:"#ffe600", thumbSize:[1280,720],
   sfxStartDone:false, sfxPayoffDone:false, pendingRange:null
@@ -599,15 +693,16 @@ function fmt(t){
 function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
 
 /* ---------------- captions parsing ---------------- */
+function chunkWords(){ return Math.max(1, state.maxWords * state.lineCount); }
 function parseCaptions(){
   var lines = $("capText").value.split(/\n+/);
-  var groups = [];
+  var groups = [], chunk = chunkWords();
   lines.forEach(function(line){
     var words = line.trim().split(/\s+/).filter(Boolean).map(function(w){
       var kw = /^\*.+\*$/.test(w);
-      return { text: w.replace(/^\*|\*$/g,"").toUpperCase(), kw: kw };
+      return { text: w.replace(/^\*|\*$/g,""), kw: kw };
     });
-    for(var i=0;i<words.length;i+=3) groups.push(words.slice(i,i+3));
+    for(var i=0;i<words.length;i+=chunk) groups.push(words.slice(i,i+chunk));
   });
   state.groups = groups;
 }
@@ -616,50 +711,368 @@ $("capText").addEventListener("input", function(){
   parseCaptions();
 });
 
-/* ---------------- caption style pack ---------------- */
+/* ---------------- caption style library (150+) ---------------- */
 var CAP_STYLES = [
-  {id:"beast",   name:"MrBeast Glow",   sample:"SO *CRAZY*", scale:1.05, upper:true,  glow:.45, stroke:.16, anim:"pop"},
-  {id:"hormozi", name:"Hormozi Bold",   sample:"*MONEY* TALK", scale:1.0, upper:true,  glow:0,   stroke:.10, box:"rgba(0,0,0,.75)", anim:"none"},
-  {id:"karaoke", name:"Karaoke Fill",   sample:"SING *ALONG*", scale:.95, upper:true,  glow:.2,  stroke:.14, anim:"karaoke"},
-  {id:"pop",     name:"Pop Words",      sample:"*BOOM* POP",   scale:1.1, upper:true,  glow:.25, stroke:.18, anim:"pop"},
-  {id:"bounce",  name:"Bounce",         sample:"*JUMP* UP",    scale:1.0, upper:true,  glow:.2,  stroke:.15, anim:"bounce"},
-  {id:"highlight",name:"Highlight Box", sample:"*READ* THIS",  scale:.95, upper:true,  glow:0,   stroke:.06, anim:"highlight"},
-  {id:"minimal", name:"Minimal White",  sample:"Clean *text*", scale:.8,  upper:false, glow:0,   stroke:.05, weight:700, anim:"none", plain:true},
-  {id:"neon",    name:"Neon",           sample:"*NEON* NIGHT", scale:1.0, upper:true,  glow:.8,  stroke:.08, color:"#38c8ff", anim:"none"},
-  {id:"news",    name:"News Lower",     sample:"*BREAKING* NOW",scale:.85,upper:true,  glow:0,   stroke:.05, box:"rgba(160,10,20,.88)", pos:"lower", anim:"none"},
-  {id:"gaming",  name:"Gaming",         sample:"*LEVEL* UP!",  scale:1.05,upper:true,  glow:.5,  stroke:.16, color:"#3dff6e", font:"'Arial Black',system-ui,sans-serif", anim:"pop"},
-  {id:"motivation",name:"Motivation",   sample:"*NEVER* GIVE UP",scale:.95,upper:true,glow:.3,  stroke:.12, color:"#ffb02e", anim:"bounce"},
-  {id:"urdu",    name:"Urdu RTL",       sample:"اردو *کیپشن*", scale:1.0, upper:false, glow:.25, stroke:.10, rtl:true, anim:"none"}
+  {"id":"mrbeast-glow","name":"MrBeast Glow","cat":"Trending Viral","sample":"SO *CRAZY*","font":"black","fill":"#ffffff","kw":"#ffe600","anim":"pop","box":null,"pos":"center","upper":1,"weight":900,"glow":0.45,"stroke":0.16,"scale":1.05,"ls":0,"mw":3},
+  {"id":"hormozi-yellow","name":"Hormozi Yellow","cat":"Trending Viral","sample":"*MONEY* TALK","font":"sans","fill":"#ffffff","kw":"#ffe600","anim":"sweep","box":"rgba(0,0,0,.78)","pos":"center","upper":1,"weight":900,"glow":0,"stroke":0.08,"scale":1.0,"ls":0.01,"mw":3},
+  {"id":"ishowspeed-energy","name":"IShowSpeed Energy","cat":"Trending Viral","sample":"WAIT FOR *IT*","font":"black","fill":"#ffffff","kw":"#ff4747","anim":"shake","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.55,"stroke":0.17,"scale":1.1,"ls":0.02,"mw":2},
+  {"id":"karaoke-pop","name":"Karaoke Pop","cat":"Trending Viral","sample":"THIS IS *INSANE*","font":"black","fill":"#ffffff","kw":"#3dff6e","anim":"karaoke","box":null,"pos":"center","upper":1,"weight":900,"glow":0.3,"stroke":0.14,"scale":1.0,"ls":0,"mw":3},
+  {"id":"submagic-bounce","name":"Submagic Bounce","cat":"Trending Viral","sample":"*NEVER* GIVE UP","font":"sans","fill":"#ffffff","kw":"#c6f135","anim":"bounce","box":null,"pos":"center","upper":1,"weight":900,"glow":0.25,"stroke":0.13,"scale":1.02,"ls":0.01,"mw":3,"grad":["#ff4fd8","#ffffff"]},
+  {"id":"capcut-bold","name":"CapCut Bold","cat":"Trending Viral","sample":"WATCH THE *END*","font":"sans","fill":"#ffffff","kw":"#ffe600","anim":"pop","box":"rgba(0,0,0,.72)","pos":"lower","upper":1,"weight":900,"glow":0.1,"stroke":0.07,"scale":1.0,"ls":0.02,"mw":3},
+  {"id":"tiktok-white","name":"TikTok White","cat":"Trending Viral","sample":"*100%* REAL","font":"sans","fill":"#ffffff","kw":"#25f4ee","anim":"fade","box":null,"pos":"center","upper":0,"weight":800,"glow":0.15,"stroke":0.09,"scale":0.92,"ls":0,"mw":4},
+  {"id":"reels-gradient","name":"Reels Gradient","cat":"Trending Viral","sample":"SO *FAST*","font":"black","fill":"#ffffff","kw":"#ff4fd8","anim":"glowpulse","box":null,"pos":"center","upper":1,"weight":900,"glow":0.6,"stroke":0.1,"scale":1.02,"ls":0.01,"mw":3,"grad":["#ff8a00","#ff2fb3","#8b5cff"]},
+  {"id":"podcast-clean","name":"Podcast Clean","cat":"Trending Viral","sample":"SO *CRAZY*","font":"sans","fill":"#ffffff","kw":"#ffd166","anim":"karaoke","box":"rgba(0,0,0,.55)","pos":"lower","upper":0,"weight":900,"glow":0.08,"stroke":0.05,"scale":0.9,"ls":0.02,"mw":4},
+  {"id":"gta-neon","name":"GTA Neon","cat":"Trending Viral","sample":"*MONEY* TALK","font":"black","fill":"#ffffff","kw":"#3dff6e","anim":"glowpulse","box":null,"pos":"center","upper":1,"weight":900,"glow":0.8,"stroke":0.12,"scale":1.06,"ls":0,"mw":3},
+  {"id":"news-breaking","name":"News Breaking","cat":"Trending Viral","sample":"WAIT FOR *IT*","font":"sans","fill":"#ffffff","kw":"#ffe600","anim":"slideup","box":"rgba(160,10,20,.9)","pos":"lower","upper":1,"weight":900,"glow":0,"stroke":0.05,"scale":0.9,"ls":0.01,"mw":4},
+  {"id":"motivation-gold","name":"Motivation Gold","cat":"Trending Viral","sample":"THIS IS *INSANE*","font":"black","fill":"#ffffff","kw":"#ffb02e","anim":"bounce","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.4,"stroke":0.13,"scale":1.0,"ls":0.02,"mw":3},
+  {"id":"viral-yellow-pop","name":"Viral Yellow Pop","cat":"Trending Viral","sample":"*NEVER* GIVE UP","font":"black","fill":"#fff7d6","kw":"#ff4fd8","anim":"shake","box":"rgba(10,10,20,.65)","pos":"center","upper":1,"weight":900,"glow":0.45,"stroke":0.13,"scale":1.05,"ls":0,"mw":3},
+  {"id":"hook-first","name":"Hook First","cat":"Trending Viral","sample":"WATCH THE *END*","font":"impact","fill":"#fff7d6","kw":"#ffe600","anim":"slideup","box":null,"pos":"center","upper":1,"weight":900,"glow":0.25,"stroke":0.18,"scale":1.0,"ls":0.01,"mw":3,"grad":["#ffe600","#ffffff"]},
+  {"id":"retention-red","name":"Retention Red","cat":"Trending Viral","sample":"*100%* REAL","font":"sans","fill":"#ffffff","kw":"#38c8ff","anim":"glowpulse","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.6,"stroke":0.11,"scale":1.1,"ls":0.02,"mw":2},
+  {"id":"loop-legend","name":"Loop Legend","cat":"Trending Viral","sample":"SO *FAST*","font":"condensed","fill":"#ffffff","kw":"#c6f135","anim":"highlight","box":null,"pos":"center","upper":1,"weight":900,"glow":0.15,"stroke":0.16,"scale":0.96,"ls":0,"mw":4},
+  {"id":"scroll-stopper","name":"Scroll Stopper","cat":"Trending Viral","sample":"SO *CRAZY*","font":"black","fill":"#ffffff","kw":"#3dff6e","anim":"pop","box":"rgba(0,0,0,.72)","pos":"center","upper":1,"weight":900,"glow":0.45,"stroke":0.13,"scale":1.05,"ls":0.01,"mw":3},
+  {"id":"caption-king","name":"Caption King","cat":"Trending Viral","sample":"*MONEY* TALK","font":"impact","fill":"#ffffff","kw":"#ff8a00","anim":"bounce","box":"rgba(10,10,20,.65)","pos":"lower","upper":1,"weight":900,"glow":0.25,"stroke":0.18,"scale":1.0,"ls":0.02,"mw":3},
+  {"id":"beast-mode-blue","name":"Beast Mode Blue","cat":"Trending Viral","sample":"WAIT FOR *IT*","font":"sans","fill":"#ffffff","kw":"#8b5cff","anim":"karaoke","box":null,"pos":"center","upper":1,"weight":900,"glow":0.6,"stroke":0.11,"scale":1.1,"ls":0,"mw":2},
+  {"id":"speed-shake","name":"Speed Shake","cat":"Trending Viral","sample":"THIS IS *INSANE*","font":"condensed","fill":"#ffffff","kw":"#ff4747","anim":"sweep","box":null,"pos":"center","upper":1,"weight":900,"glow":0.15,"stroke":0.16,"scale":0.96,"ls":0.01,"mw":4},
+  {"id":"money-talk","name":"Money Talk","cat":"Trending Viral","sample":"*NEVER* GIVE UP","font":"black","fill":"#fff7d6","kw":"#ff4fd8","anim":"shake","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.45,"stroke":0.13,"scale":1.05,"ls":0.02,"mw":3},
+  {"id":"shock-face","name":"Shock Face","cat":"Trending Viral","sample":"WATCH THE *END*","font":"impact","fill":"#fff7d6","kw":"#ffe600","anim":"slideup","box":"rgba(0,0,0,.72)","pos":"center","upper":1,"weight":900,"glow":0.25,"stroke":0.18,"scale":1.0,"ls":0,"mw":3},
+  {"id":"wait-for-it","name":"Wait For It","cat":"Trending Viral","sample":"*100%* REAL","font":"sans","fill":"#ffffff","kw":"#38c8ff","anim":"glowpulse","box":"rgba(10,10,20,.65)","pos":"center","upper":1,"weight":900,"glow":0.6,"stroke":0.11,"scale":1.1,"ls":0.01,"mw":2,"grad":["#38c8ff","#ffffff"]},
+  {"id":"ending-twist","name":"Ending Twist","cat":"Trending Viral","sample":"SO *FAST*","font":"condensed","fill":"#ffffff","kw":"#c6f135","anim":"highlight","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.15,"stroke":0.16,"scale":0.96,"ls":0.02,"mw":4},
+  {"id":"million-views","name":"Million Views","cat":"Trending Viral","sample":"SO *CRAZY*","font":"black","fill":"#ffffff","kw":"#3dff6e","anim":"pop","box":null,"pos":"center","upper":1,"weight":900,"glow":0.45,"stroke":0.13,"scale":1.05,"ls":0,"mw":3},
+  {"id":"fyp-fire","name":"FYP Fire","cat":"Trending Viral","sample":"*MONEY* TALK","font":"impact","fill":"#ffffff","kw":"#ff8a00","anim":"bounce","box":null,"pos":"center","upper":1,"weight":900,"glow":0.25,"stroke":0.18,"scale":1.0,"ls":0.01,"mw":3},
+  {"id":"shorts-spark","name":"Shorts Spark","cat":"Trending Viral","sample":"WAIT FOR *IT*","font":"sans","fill":"#ffffff","kw":"#8b5cff","anim":"karaoke","box":"rgba(0,0,0,.72)","pos":"lower","upper":1,"weight":900,"glow":0.6,"stroke":0.11,"scale":1.1,"ls":0.02,"mw":2},
+  {"id":"clip-god","name":"Clip God","cat":"Trending Viral","sample":"THIS IS *INSANE*","font":"condensed","fill":"#ffffff","kw":"#ff4747","anim":"sweep","box":"rgba(10,10,20,.65)","pos":"center","upper":1,"weight":900,"glow":0.15,"stroke":0.16,"scale":0.96,"ls":0,"mw":4},
+  {"id":"trending-green","name":"Trending Green","cat":"Trending Viral","sample":"*NEVER* GIVE UP","font":"black","fill":"#fff7d6","kw":"#ff4fd8","anim":"shake","box":null,"pos":"center","upper":1,"weight":900,"glow":0.45,"stroke":0.13,"scale":1.05,"ls":0.01,"mw":3},
+  {"id":"creator-cut","name":"Creator Cut","cat":"Trending Viral","sample":"WATCH THE *END*","font":"impact","fill":"#fff7d6","kw":"#ffe600","anim":"slideup","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.25,"stroke":0.18,"scale":1.0,"ls":0.02,"mw":3},
+  {"id":"punch-word","name":"Punch Word","cat":"Trending Viral","sample":"*100%* REAL","font":"sans","fill":"#ffffff","kw":"#38c8ff","anim":"glowpulse","box":null,"pos":"center","upper":1,"weight":900,"glow":0.6,"stroke":0.11,"scale":1.1,"ls":0,"mw":2},
+  {"id":"big-word-energy","name":"Big Word Energy","cat":"Trending Viral","sample":"SO *FAST*","font":"condensed","fill":"#ffffff","kw":"#c6f135","anim":"highlight","box":"rgba(0,0,0,.72)","pos":"center","upper":1,"weight":900,"glow":0.15,"stroke":0.16,"scale":0.96,"ls":0.01,"mw":4,"grad":["#c6f135","#ffffff"]},
+  {"id":"viral-violet","name":"Viral Violet","cat":"Trending Viral","sample":"SO *CRAZY*","font":"black","fill":"#ffffff","kw":"#3dff6e","anim":"pop","box":"rgba(10,10,20,.65)","pos":"lower","upper":1,"weight":900,"glow":0.45,"stroke":0.13,"scale":1.05,"ls":0.02,"mw":3},
+  {"id":"orange-alert","name":"Orange Alert","cat":"Trending Viral","sample":"*MONEY* TALK","font":"impact","fill":"#ffffff","kw":"#ff8a00","anim":"bounce","box":null,"pos":"center","upper":1,"weight":900,"glow":0.25,"stroke":0.18,"scale":1.0,"ls":0,"mw":3},
+  {"id":"cyan-hype","name":"Cyan Hype","cat":"Trending Viral","sample":"WAIT FOR *IT*","font":"sans","fill":"#ffffff","kw":"#8b5cff","anim":"karaoke","box":null,"pos":"center","upper":1,"weight":900,"glow":0.6,"stroke":0.11,"scale":1.1,"ls":0.01,"mw":2},
+  {"id":"pink-pop-star","name":"Pink Pop Star","cat":"Trending Viral","sample":"THIS IS *INSANE*","font":"condensed","fill":"#ffffff","kw":"#ff4747","anim":"sweep","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.15,"stroke":0.16,"scale":0.96,"ls":0.02,"mw":4},
+  {"id":"karaoke-classic","name":"Karaoke Classic","cat":"Karaoke","sample":"SING *ALONG* NOW","font":"sans","fill":"#ffffff","kw":"#ff4fd8","anim":"karaoke","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.3,"stroke":0.1,"scale":0.98,"ls":0.01,"mw":4},
+  {"id":"karaoke-gold-sweep","name":"Karaoke Gold Sweep","cat":"Karaoke","sample":"*LA LA* LA","font":"black","fill":"#ffffff","kw":"#ff8a00","anim":"karaoke","box":null,"pos":"center","upper":1,"weight":900,"glow":0.5,"stroke":0.15,"scale":1.02,"ls":0,"mw":3},
+  {"id":"karaoke-pink","name":"Karaoke Pink","cat":"Karaoke","sample":"FEEL THE *BEAT*","font":"rounded","fill":"#eaf6ff","kw":"#ff4fd8","anim":"sweep","box":"rgba(0,0,0,.55)","pos":"lower","upper":1,"weight":900,"glow":0.2,"stroke":0.13,"scale":0.94,"ls":0.01,"mw":5},
+  {"id":"karaoke-blue-fill","name":"Karaoke Blue Fill","cat":"Karaoke","sample":"*SING* WITH ME","font":"sans","fill":"#eaf6ff","kw":"#ff8a00","anim":"karaoke","box":null,"pos":"center","upper":1,"weight":900,"glow":0.3,"stroke":0.1,"scale":0.98,"ls":0,"mw":4},
+  {"id":"karaoke-bounce-sing","name":"Karaoke Bounce Sing","cat":"Karaoke","sample":"SING *ALONG* NOW","font":"black","fill":"#fff0f6","kw":"#ff4fd8","anim":"karaoke","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.5,"stroke":0.15,"scale":1.02,"ls":0.01,"mw":3},
+  {"id":"karaoke-highlight","name":"Karaoke Highlight","cat":"Karaoke","sample":"*LA LA* LA","font":"rounded","fill":"#fff0f6","kw":"#ff8a00","anim":"karaoke","box":"rgba(0,0,0,.55)","pos":"center","upper":1,"weight":900,"glow":0.2,"stroke":0.13,"scale":0.94,"ls":0,"mw":5},
+  {"id":"karaoke-type-sing","name":"Karaoke Type Sing","cat":"Karaoke","sample":"FEEL THE *BEAT*","font":"sans","fill":"#ffffff","kw":"#ff4fd8","anim":"sweep","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.3,"stroke":0.1,"scale":0.98,"ls":0.01,"mw":4},
+  {"id":"karaoke-glow-line","name":"Karaoke Glow Line","cat":"Karaoke","sample":"*SING* WITH ME","font":"black","fill":"#ffffff","kw":"#ff8a00","anim":"karaoke","box":null,"pos":"center","upper":1,"weight":900,"glow":0.5,"stroke":0.15,"scale":1.03,"ls":0.01,"mw":3},
+  {"id":"karaoke-party","name":"Karaoke Party","cat":"Karaoke","sample":"SING *ALONG* NOW","font":"rounded","fill":"#eaf6ff","kw":"#ff4fd8","anim":"karaoke","box":"rgba(0,0,0,.55)","pos":"lower","upper":1,"weight":900,"glow":0.2,"stroke":0.13,"scale":0.94,"ls":0.01,"mw":5},
+  {"id":"karaoke-studio","name":"Karaoke Studio","cat":"Karaoke","sample":"*LA LA* LA","font":"sans","fill":"#eaf6ff","kw":"#ff8a00","anim":"karaoke","box":null,"pos":"center","upper":1,"weight":900,"glow":0.3,"stroke":0.1,"scale":0.99,"ls":0.01,"mw":4},
+  {"id":"karaoke-sunset","name":"Karaoke Sunset","cat":"Karaoke","sample":"FEEL THE *BEAT*","font":"black","fill":"#fff0f6","kw":"#ff4fd8","anim":"sweep","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.5,"stroke":0.15,"scale":1.02,"ls":0.01,"mw":3},
+  {"id":"karaoke-mint","name":"Karaoke Mint","cat":"Karaoke","sample":"*SING* WITH ME","font":"rounded","fill":"#fff0f6","kw":"#ff8a00","anim":"karaoke","box":"rgba(0,0,0,.55)","pos":"center","upper":1,"weight":900,"glow":0.2,"stroke":0.13,"scale":0.95,"ls":0.01,"mw":5},
+  {"id":"bold-impact","name":"Bold Impact","cat":"Bold","sample":"*BOOM* NOW","font":"impact","fill":"#ffffff","kw":"#ffe600","anim":"pop","box":"rgba(0,0,0,.78)","pos":"center","upper":1,"weight":900,"glow":0,"stroke":0.14,"scale":1.08,"ls":0.02,"mw":2},
+  {"id":"bold-black-box","name":"Bold Black Box","cat":"Bold","sample":"READ *THIS*","font":"black","fill":"#ffffff","kw":"#ff8a00","anim":"none","box":"rgba(20,0,0,.7)","pos":"lower","upper":1,"weight":900,"glow":0.12,"stroke":0.2,"scale":1.0,"ls":0.04,"mw":3},
+  {"id":"bold-yellow-slam","name":"Bold Yellow Slam","cat":"Bold","sample":"*STOP* SCROLLING","font":"condensed","fill":"#ffe600","kw":"#ffe600","anim":"slideup","box":"rgba(0,0,0,.78)","pos":"center","upper":1,"weight":900,"glow":0,"stroke":0.1,"scale":1.12,"ls":0,"mw":3},
+  {"id":"bold-red-alert","name":"Bold Red Alert","cat":"Bold","sample":"BIG *NEWS*","font":"mono","fill":"#ffe600","kw":"#ff8a00","anim":"shake","box":"rgba(20,0,0,.7)","pos":"lower","upper":1,"weight":900,"glow":0.2,"stroke":0.18,"scale":1.08,"ls":0.02,"mw":2},
+  {"id":"bold-white-stroke","name":"Bold White Stroke","cat":"Bold","sample":"*BOOM* NOW","font":"impact","fill":"#ffffff","kw":"#ffe600","anim":"pop","box":"rgba(0,0,0,.78)","pos":"center","upper":1,"weight":900,"glow":0,"stroke":0.14,"scale":1.0,"ls":0.04,"mw":3},
+  {"id":"bold-orange-punch","name":"Bold Orange Punch","cat":"Bold","sample":"READ *THIS*","font":"black","fill":"#ffffff","kw":"#ff8a00","anim":"none","box":"rgba(20,0,0,.7)","pos":"lower","upper":1,"weight":900,"glow":0.12,"stroke":0.2,"scale":1.12,"ls":0,"mw":3},
+  {"id":"bold-blue-block","name":"Bold Blue Block","cat":"Bold","sample":"*STOP* SCROLLING","font":"condensed","fill":"#ffd9d9","kw":"#ffe600","anim":"slideup","box":"rgba(0,0,0,.78)","pos":"center","upper":1,"weight":900,"glow":0,"stroke":0.1,"scale":1.08,"ls":0.02,"mw":2},
+  {"id":"bold-green-machine","name":"Bold Green Machine","cat":"Bold","sample":"BIG *NEWS*","font":"mono","fill":"#ffd9d9","kw":"#ff8a00","anim":"shake","box":"rgba(20,0,0,.7)","pos":"lower","upper":1,"weight":900,"glow":0.2,"stroke":0.18,"scale":1.0,"ls":0.04,"mw":3},
+  {"id":"bold-purple-power","name":"Bold Purple Power","cat":"Bold","sample":"*BOOM* NOW","font":"impact","fill":"#ffffff","kw":"#ffe600","anim":"pop","box":"rgba(0,0,0,.78)","pos":"center","upper":1,"weight":900,"glow":0,"stroke":0.14,"scale":1.12,"ls":0,"mw":3},
+  {"id":"bold-mono-slam","name":"Bold Mono Slam","cat":"Bold","sample":"READ *THIS*","font":"black","fill":"#ffffff","kw":"#ff8a00","anim":"none","box":"rgba(20,0,0,.7)","pos":"lower","upper":1,"weight":900,"glow":0.12,"stroke":0.2,"scale":1.08,"ls":0.02,"mw":2},
+  {"id":"bold-condensed","name":"Bold Condensed","cat":"Bold","sample":"*STOP* SCROLLING","font":"condensed","fill":"#ffe600","kw":"#ffe600","anim":"slideup","box":"rgba(0,0,0,.78)","pos":"center","upper":1,"weight":900,"glow":0,"stroke":0.1,"scale":1.0,"ls":0.04,"mw":3},
+  {"id":"bold-outline-pop","name":"Bold Outline Pop","cat":"Bold","sample":"BIG *NEWS*","font":"mono","fill":"#ffe600","kw":"#ff8a00","anim":"shake","box":"rgba(20,0,0,.7)","pos":"lower","upper":1,"weight":900,"glow":0.2,"stroke":0.18,"scale":1.12,"ls":0,"mw":3},
+  {"id":"neon-cyan","name":"Neon Cyan","cat":"Neon/Glow","sample":"*NEON* NIGHT","font":"sans","fill":"#e8fbff","kw":"#ff2fb3","anim":"glowpulse","box":null,"pos":"center","upper":1,"weight":900,"glow":0.85,"stroke":0.05,"scale":1.0,"ls":0.03,"mw":3},
+  {"id":"neon-pink","name":"Neon Pink","cat":"Neon/Glow","sample":"GLOW *UP*","font":"condensed","fill":"#e8fbff","kw":"#ffe600","anim":"none","box":"rgba(5,0,20,.6)","pos":"lower","upper":1,"weight":900,"glow":0.65,"stroke":0.09,"scale":1.04,"ls":0.06,"mw":2},
+  {"id":"neon-purple","name":"Neon Purple","cat":"Neon/Glow","sample":"*CYBER* CITY","font":"black","fill":"#ffe8fb","kw":"#ff2fb3","anim":"pop","box":null,"pos":"center","upper":1,"weight":900,"glow":1.0,"stroke":0.07,"scale":0.96,"ls":0.01,"mw":4},
+  {"id":"neon-green","name":"Neon Green","cat":"Neon/Glow","sample":"LIGHT IT *UP*","font":"mono","fill":"#ffe8fb","kw":"#ffe600","anim":"sweep","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.5,"stroke":0.05,"scale":1.0,"ls":0.03,"mw":3},
+  {"id":"neon-blue-pulse","name":"Neon Blue Pulse","cat":"Neon/Glow","sample":"*NEON* NIGHT","font":"sans","fill":"#eaffea","kw":"#ff2fb3","anim":"glowpulse","box":"rgba(5,0,20,.6)","pos":"center","upper":1,"weight":900,"glow":0.85,"stroke":0.09,"scale":1.04,"ls":0.06,"mw":2,"grad":["#ff2fb3","#ffffff"]},
+  {"id":"neon-sunset","name":"Neon Sunset","cat":"Neon/Glow","sample":"GLOW *UP*","font":"condensed","fill":"#eaffea","kw":"#ffe600","anim":"none","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.65,"stroke":0.07,"scale":0.96,"ls":0.01,"mw":4},
+  {"id":"neon-laser","name":"Neon Laser","cat":"Neon/Glow","sample":"*CYBER* CITY","font":"black","fill":"#ffffff","kw":"#ff2fb3","anim":"pop","box":null,"pos":"center","upper":1,"weight":900,"glow":1.0,"stroke":0.05,"scale":1.0,"ls":0.03,"mw":3},
+  {"id":"neon-arcade","name":"Neon Arcade","cat":"Neon/Glow","sample":"LIGHT IT *UP*","font":"mono","fill":"#ffffff","kw":"#ffe600","anim":"sweep","box":"rgba(5,0,20,.6)","pos":"lower","upper":1,"weight":900,"glow":0.5,"stroke":0.09,"scale":1.04,"ls":0.06,"mw":2},
+  {"id":"neon-cyber","name":"Neon Cyber","cat":"Neon/Glow","sample":"*NEON* NIGHT","font":"sans","fill":"#e8fbff","kw":"#ff2fb3","anim":"glowpulse","box":null,"pos":"center","upper":1,"weight":900,"glow":0.85,"stroke":0.07,"scale":0.96,"ls":0.01,"mw":4},
+  {"id":"neon-violet-glow","name":"Neon Violet Glow","cat":"Neon/Glow","sample":"GLOW *UP*","font":"condensed","fill":"#e8fbff","kw":"#ffe600","anim":"none","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.65,"stroke":0.05,"scale":1.0,"ls":0.03,"mw":3},
+  {"id":"neon-aqua","name":"Neon Aqua","cat":"Neon/Glow","sample":"*CYBER* CITY","font":"black","fill":"#ffe8fb","kw":"#ff2fb3","anim":"pop","box":"rgba(5,0,20,.6)","pos":"center","upper":1,"weight":900,"glow":1.0,"stroke":0.09,"scale":1.04,"ls":0.06,"mw":2},
+  {"id":"neon-magenta","name":"Neon Magenta","cat":"Neon/Glow","sample":"LIGHT IT *UP*","font":"mono","fill":"#ffe8fb","kw":"#ffe600","anim":"sweep","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.5,"stroke":0.07,"scale":0.96,"ls":0.01,"mw":4},
+  {"id":"minimal-white","name":"Minimal White","cat":"Minimal","sample":"Clean *text* here","font":"sans","fill":"#ffffff","kw":"#ffd166","anim":"fade","box":null,"pos":"lower","upper":0,"weight":700,"glow":0,"stroke":0.03,"scale":0.82,"ls":0.01,"mw":4},
+  {"id":"minimal-black-pill","name":"Minimal Black Pill","cat":"Minimal","sample":"Simple and *clear*","font":"serif","fill":"#ffffff","kw":"#ffb3c7","anim":"slideup","box":null,"pos":"lower","upper":0,"weight":700,"glow":0,"stroke":0.05,"scale":0.78,"ls":0.03,"mw":5},
+  {"id":"minimal-soft","name":"Minimal Soft","cat":"Minimal","sample":"Less but *better*","font":"mono","fill":"#f4f6fa","kw":"#8ecbff","anim":"none","box":null,"pos":"center","upper":0,"weight":700,"glow":0.08,"stroke":0.04,"scale":0.86,"ls":0,"mw":3},
+  {"id":"minimal-clean-sans","name":"Minimal Clean Sans","cat":"Minimal","sample":"Quiet *confidence*","font":"elegant","fill":"#f4f6fa","kw":"#c6f135","anim":"typewriter","box":null,"pos":"lower","upper":0,"weight":700,"glow":0,"stroke":0.03,"scale":0.82,"ls":0.01,"mw":4},
+  {"id":"minimal-lower-third","name":"Minimal Lower Third","cat":"Minimal","sample":"Clean *text* here","font":"sans","fill":"#e8ecf4","kw":"#ffffff","anim":"fade","box":null,"pos":"lower","upper":0,"weight":700,"glow":0,"stroke":0.05,"scale":0.78,"ls":0.03,"mw":5},
+  {"id":"minimal-serif","name":"Minimal Serif","cat":"Minimal","sample":"Simple and *clear*","font":"serif","fill":"#e8ecf4","kw":"#ffd166","anim":"slideup","box":null,"pos":"center","upper":0,"weight":700,"glow":0.08,"stroke":0.04,"scale":0.86,"ls":0,"mw":3},
+  {"id":"minimal-mono","name":"Minimal Mono","cat":"Minimal","sample":"Less but *better*","font":"mono","fill":"#ffffff","kw":"#ffb3c7","anim":"none","box":null,"pos":"lower","upper":0,"weight":700,"glow":0,"stroke":0.03,"scale":0.82,"ls":0.01,"mw":4},
+  {"id":"minimal-airy","name":"Minimal Airy","cat":"Minimal","sample":"Quiet *confidence*","font":"elegant","fill":"#ffffff","kw":"#8ecbff","anim":"typewriter","box":null,"pos":"lower","upper":0,"weight":700,"glow":0,"stroke":0.05,"scale":0.78,"ls":0.03,"mw":5},
+  {"id":"minimal-podcast","name":"Minimal Podcast","cat":"Minimal","sample":"Clean *text* here","font":"sans","fill":"#f4f6fa","kw":"#c6f135","anim":"fade","box":null,"pos":"center","upper":0,"weight":700,"glow":0.08,"stroke":0.04,"scale":0.86,"ls":0,"mw":3},
+  {"id":"minimal-elegant","name":"Minimal Elegant","cat":"Minimal","sample":"Simple and *clear*","font":"serif","fill":"#f4f6fa","kw":"#ffffff","anim":"slideup","box":null,"pos":"lower","upper":0,"weight":700,"glow":0,"stroke":0.03,"scale":0.82,"ls":0.01,"mw":4},
+  {"id":"news-breaking-red","name":"News Breaking Red","cat":"News","sample":"*BREAKING* NEWS","font":"sans","fill":"#ffffff","kw":"#ffffff","anim":"slideup","box":"rgba(160,10,20,.9)","pos":"lower","upper":1,"weight":900,"glow":0,"stroke":0.04,"scale":0.9,"ls":0.02,"mw":4},
+  {"id":"news-blue-banner","name":"News Blue Banner","cat":"News","sample":"LIVE *UPDATE*","font":"condensed","fill":"#ffffff","kw":"#ffe600","anim":"none","box":"rgba(0,0,0,.8)","pos":"lower","upper":1,"weight":900,"glow":0.08,"stroke":0.07,"scale":0.86,"ls":0.01,"mw":3},
+  {"id":"news-live","name":"News Live","cat":"News","sample":"*BIG* HEADLINE","font":"black","fill":"#ffffff","kw":"#38c8ff","anim":"sweep","box":"rgba(160,10,20,.9)","pos":"center","upper":1,"weight":900,"glow":0,"stroke":0.05,"scale":0.94,"ls":0.02,"mw":5},
+  {"id":"news-headline","name":"News Headline","cat":"News","sample":"JUST *IN*","font":"sans","fill":"#ffffff","kw":"#ff4747","anim":"typewriter","box":"rgba(0,0,0,.8)","pos":"lower","upper":1,"weight":900,"glow":0,"stroke":0.04,"scale":0.9,"ls":0.01,"mw":4},
+  {"id":"news-alert-yellow","name":"News Alert Yellow","cat":"News","sample":"*BREAKING* NEWS","font":"condensed","fill":"#fff3d6","kw":"#ffffff","anim":"slideup","box":"rgba(160,10,20,.9)","pos":"lower","upper":1,"weight":900,"glow":0.08,"stroke":0.07,"scale":0.86,"ls":0.02,"mw":3},
+  {"id":"news-studio","name":"News Studio","cat":"News","sample":"LIVE *UPDATE*","font":"black","fill":"#fff3d6","kw":"#ffe600","anim":"none","box":"rgba(0,0,0,.8)","pos":"center","upper":1,"weight":900,"glow":0,"stroke":0.05,"scale":0.94,"ls":0.01,"mw":5},
+  {"id":"news-world","name":"News World","cat":"News","sample":"*BIG* HEADLINE","font":"sans","fill":"#ffffff","kw":"#38c8ff","anim":"sweep","box":"rgba(160,10,20,.9)","pos":"lower","upper":1,"weight":900,"glow":0,"stroke":0.04,"scale":0.9,"ls":0.02,"mw":4},
+  {"id":"news-flash","name":"News Flash","cat":"News","sample":"JUST *IN*","font":"condensed","fill":"#ffffff","kw":"#ff4747","anim":"typewriter","box":"rgba(0,0,0,.8)","pos":"lower","upper":1,"weight":900,"glow":0.08,"stroke":0.07,"scale":0.86,"ls":0.01,"mw":3},
+  {"id":"news-ticker","name":"News Ticker","cat":"News","sample":"*BREAKING* NEWS","font":"black","fill":"#ffffff","kw":"#ffffff","anim":"slideup","box":"rgba(160,10,20,.9)","pos":"center","upper":1,"weight":900,"glow":0,"stroke":0.05,"scale":0.94,"ls":0.02,"mw":5},
+  {"id":"news-prime-time","name":"News Prime Time","cat":"News","sample":"LIVE *UPDATE*","font":"sans","fill":"#ffffff","kw":"#ffe600","anim":"none","box":"rgba(0,0,0,.8)","pos":"lower","upper":1,"weight":900,"glow":0,"stroke":0.04,"scale":0.9,"ls":0.01,"mw":4},
+  {"id":"gaming-level-up","name":"Gaming Level Up","cat":"Gaming","sample":"*LEVEL* UP!","font":"black","fill":"#ffffff","kw":"#ff4747","anim":"pop","box":null,"pos":"center","upper":1,"weight":900,"glow":0.5,"stroke":0.12,"scale":1.05,"ls":0.02,"mw":3},
+  {"id":"gta-street","name":"GTA Street","cat":"Gaming","sample":"BOSS *FIGHT*","font":"mono","fill":"#ffffff","kw":"#ff8a00","anim":"shake","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.35,"stroke":0.17,"scale":1.0,"ls":0,"mw":2},
+  {"id":"gaming-neon-hud","name":"Gaming Neon HUD","cat":"Gaming","sample":"*HEADSHOT* KING","font":"impact","fill":"#eaffea","kw":"#ff4747","anim":"glowpulse","box":null,"pos":"center","upper":1,"weight":900,"glow":0.7,"stroke":0.15,"scale":1.1,"ls":0.04,"mw":3},
+  {"id":"gaming-boss-fight","name":"Gaming Boss Fight","cat":"Gaming","sample":"GG *WP*","font":"condensed","fill":"#eaffea","kw":"#ff8a00","anim":"bounce","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.5,"stroke":0.12,"scale":1.05,"ls":0.02,"mw":3},
+  {"id":"gaming-victory","name":"Gaming Victory","cat":"Gaming","sample":"*LEVEL* UP!","font":"black","fill":"#fff7d6","kw":"#ff4747","anim":"pop","box":null,"pos":"center","upper":1,"weight":900,"glow":0.35,"stroke":0.17,"scale":1.0,"ls":0,"mw":2},
+  {"id":"gaming-headshot","name":"Gaming Headshot","cat":"Gaming","sample":"BOSS *FIGHT*","font":"mono","fill":"#fff7d6","kw":"#ff8a00","anim":"shake","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.7,"stroke":0.15,"scale":1.1,"ls":0.04,"mw":3},
+  {"id":"gaming-loot-drop","name":"Gaming Loot Drop","cat":"Gaming","sample":"*HEADSHOT* KING","font":"impact","fill":"#ffffff","kw":"#ff4747","anim":"glowpulse","box":null,"pos":"center","upper":1,"weight":900,"glow":0.5,"stroke":0.12,"scale":1.05,"ls":0.02,"mw":3},
+  {"id":"gaming-streamer","name":"Gaming Streamer","cat":"Gaming","sample":"GG *WP*","font":"condensed","fill":"#ffffff","kw":"#ff8a00","anim":"bounce","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.35,"stroke":0.17,"scale":1.0,"ls":0,"mw":2},
+  {"id":"gaming-retro-arcade","name":"Gaming Retro Arcade","cat":"Gaming","sample":"*LEVEL* UP!","font":"black","fill":"#eaffea","kw":"#ff4747","anim":"pop","box":null,"pos":"center","upper":1,"weight":900,"glow":0.7,"stroke":0.15,"scale":1.1,"ls":0.04,"mw":3},
+  {"id":"gaming-cyber","name":"Gaming Cyber","cat":"Gaming","sample":"BOSS *FIGHT*","font":"mono","fill":"#eaffea","kw":"#ff8a00","anim":"shake","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.5,"stroke":0.12,"scale":1.05,"ls":0.02,"mw":3},
+  {"id":"gaming-champion","name":"Gaming Champion","cat":"Gaming","sample":"*HEADSHOT* KING","font":"impact","fill":"#fff7d6","kw":"#ff4747","anim":"glowpulse","box":null,"pos":"center","upper":1,"weight":900,"glow":0.35,"stroke":0.17,"scale":1.0,"ls":0,"mw":2},
+  {"id":"gaming-rage-quit","name":"Gaming Rage Quit","cat":"Gaming","sample":"GG *WP*","font":"condensed","fill":"#fff7d6","kw":"#ff8a00","anim":"bounce","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.7,"stroke":0.15,"scale":1.1,"ls":0.04,"mw":3},
+  {"id":"motivation-gold-rush","name":"Motivation Gold Rush","cat":"Motivation","sample":"*NEVER* GIVE UP","font":"black","fill":"#ffffff","kw":"#ffe600","anim":"bounce","box":null,"pos":"center","upper":1,"weight":900,"glow":0.35,"stroke":0.1,"scale":1.0,"ls":0.02,"mw":3},
+  {"id":"motivation-sunrise","name":"Motivation Sunrise","cat":"Motivation","sample":"RISE AND *GRIND*","font":"serif","fill":"#ffffff","kw":"#3dff6e","anim":"slideup","box":null,"pos":"center","upper":1,"weight":900,"glow":0.5,"stroke":0.15,"scale":1.04,"ls":0.01,"mw":4},
+  {"id":"motivation-iron","name":"Motivation Iron","cat":"Motivation","sample":"*DREAM* BIGGER","font":"sans","fill":"#fff3d6","kw":"#ff7a1a","anim":"glowpulse","box":"rgba(30,18,0,.6)","pos":"lower","upper":1,"weight":900,"glow":0.25,"stroke":0.13,"scale":0.96,"ls":0.02,"mw":2},
+  {"id":"motivation-dream","name":"Motivation Dream","cat":"Motivation","sample":"NO *EXCUSES*","font":"impact","fill":"#fff3d6","kw":"#ffb02e","anim":"pop","box":null,"pos":"center","upper":1,"weight":900,"glow":0.35,"stroke":0.1,"scale":1.0,"ls":0.01,"mw":3},
+  {"id":"motivation-hustle","name":"Motivation Hustle","cat":"Motivation","sample":"*NEVER* GIVE UP","font":"black","fill":"#ffe9d6","kw":"#ffd166","anim":"bounce","box":null,"pos":"center","upper":1,"weight":900,"glow":0.5,"stroke":0.15,"scale":1.04,"ls":0.02,"mw":4},
+  {"id":"motivation-lion","name":"Motivation Lion","cat":"Motivation","sample":"RISE AND *GRIND*","font":"serif","fill":"#ffe9d6","kw":"#ffe600","anim":"slideup","box":"rgba(30,18,0,.6)","pos":"lower","upper":1,"weight":900,"glow":0.25,"stroke":0.13,"scale":0.96,"ls":0.01,"mw":2},
+  {"id":"motivation-rise","name":"Motivation Rise","cat":"Motivation","sample":"*DREAM* BIGGER","font":"sans","fill":"#ffffff","kw":"#3dff6e","anim":"glowpulse","box":null,"pos":"center","upper":1,"weight":900,"glow":0.35,"stroke":0.1,"scale":1.0,"ls":0.02,"mw":3},
+  {"id":"motivation-focus","name":"Motivation Focus","cat":"Motivation","sample":"NO *EXCUSES*","font":"impact","fill":"#ffffff","kw":"#ff7a1a","anim":"pop","box":null,"pos":"center","upper":1,"weight":900,"glow":0.5,"stroke":0.15,"scale":1.04,"ls":0.01,"mw":4},
+  {"id":"motivation-winner","name":"Motivation Winner","cat":"Motivation","sample":"*NEVER* GIVE UP","font":"black","fill":"#fff3d6","kw":"#ffb02e","anim":"bounce","box":"rgba(30,18,0,.6)","pos":"lower","upper":1,"weight":900,"glow":0.25,"stroke":0.13,"scale":0.96,"ls":0.02,"mw":2},
+  {"id":"motivation-fire","name":"Motivation Fire","cat":"Motivation","sample":"RISE AND *GRIND*","font":"serif","fill":"#fff3d6","kw":"#ffd166","anim":"slideup","box":null,"pos":"center","upper":1,"weight":900,"glow":0.35,"stroke":0.1,"scale":1.0,"ls":0.01,"mw":3},
+  {"id":"podcast-clean-pro","name":"Podcast Clean Pro","cat":"Podcast","sample":"Listen to *this*","font":"sans","fill":"#ffffff","kw":"#c6f135","anim":"karaoke","box":"rgba(0,0,0,.55)","pos":"lower","upper":0,"weight":800,"glow":0.1,"stroke":0.05,"scale":0.9,"ls":0.01,"mw":4},
+  {"id":"podcast-studio","name":"Podcast Studio","cat":"Podcast","sample":"The *truth* is","font":"serif","fill":"#ffffff","kw":"#ffe600","anim":"fade","box":"rgba(24,20,14,.6)","pos":"center","upper":0,"weight":800,"glow":0,"stroke":0.08,"scale":0.86,"ls":0,"mw":3},
+  {"id":"podcast-mic-drop","name":"Podcast Mic Drop","cat":"Podcast","sample":"Deep *talk* today","font":"rounded","fill":"#f7f2e9","kw":"#8ecbff","anim":"slideup","box":"rgba(0,0,0,.55)","pos":"lower","upper":0,"weight":800,"glow":0.18,"stroke":0.06,"scale":0.94,"ls":0.01,"mw":5},
+  {"id":"podcast-deep-talk","name":"Podcast Deep Talk","cat":"Podcast","sample":"One *lesson*","font":"elegant","fill":"#f7f2e9","kw":"#ffd166","anim":"sweep","box":"rgba(24,20,14,.6)","pos":"center","upper":0,"weight":800,"glow":0.1,"stroke":0.05,"scale":0.9,"ls":0,"mw":4},
+  {"id":"podcast-minimal","name":"Podcast Minimal","cat":"Podcast","sample":"Listen to *this*","font":"sans","fill":"#eaf2ff","kw":"#ffb3c7","anim":"karaoke","box":"rgba(0,0,0,.55)","pos":"lower","upper":0,"weight":800,"glow":0,"stroke":0.08,"scale":0.86,"ls":0.01,"mw":3},
+  {"id":"podcast-warm","name":"Podcast Warm","cat":"Podcast","sample":"The *truth* is","font":"serif","fill":"#eaf2ff","kw":"#c6f135","anim":"fade","box":"rgba(24,20,14,.6)","pos":"center","upper":0,"weight":800,"glow":0.18,"stroke":0.06,"scale":0.94,"ls":0,"mw":5},
+  {"id":"podcast-bold-talk","name":"Podcast Bold Talk","cat":"Podcast","sample":"Deep *talk* today","font":"rounded","fill":"#ffffff","kw":"#ffe600","anim":"slideup","box":"rgba(0,0,0,.55)","pos":"lower","upper":0,"weight":800,"glow":0.1,"stroke":0.05,"scale":0.9,"ls":0.01,"mw":4},
+  {"id":"podcast-interview","name":"Podcast Interview","cat":"Podcast","sample":"One *lesson*","font":"elegant","fill":"#ffffff","kw":"#8ecbff","anim":"sweep","box":"rgba(24,20,14,.6)","pos":"center","upper":0,"weight":800,"glow":0,"stroke":0.08,"scale":0.86,"ls":0,"mw":3},
+  {"id":"podcast-quote","name":"Podcast Quote","cat":"Podcast","sample":"Listen to *this*","font":"sans","fill":"#f7f2e9","kw":"#ffd166","anim":"karaoke","box":"rgba(0,0,0,.55)","pos":"lower","upper":0,"weight":800,"glow":0.18,"stroke":0.06,"scale":0.94,"ls":0.01,"mw":5},
+  {"id":"podcast-night","name":"Podcast Night","cat":"Podcast","sample":"The *truth* is","font":"serif","fill":"#f7f2e9","kw":"#ffb3c7","anim":"fade","box":"rgba(24,20,14,.6)","pos":"center","upper":0,"weight":800,"glow":0.1,"stroke":0.05,"scale":0.9,"ls":0,"mw":4},
+  {"id":"urdu-rtl-classic","name":"Urdu RTL Classic","cat":"Urdu/RTL","sample":"اردو *کیپشن*","font":"sans","fill":"#ffffff","kw":"#3dff6e","anim":"pop","box":null,"pos":"center","upper":0,"weight":900,"glow":0.3,"stroke":0.08,"scale":1.02,"ls":0,"mw":3,"rtl":1},
+  {"id":"urdu-glow","name":"Urdu Glow","cat":"Urdu/RTL","sample":"یہ *زبردست* ہے","font":"rounded","fill":"#ffffff","kw":"#ffd166","anim":"fade","box":null,"pos":"lower","upper":0,"weight":900,"glow":0.5,"stroke":0.12,"scale":0.98,"ls":0,"mw":4,"rtl":1},
+  {"id":"urdu-news","name":"Urdu News","cat":"Urdu/RTL","sample":"*دیکھیں* آخر تک","font":"serif","fill":"#fff7d6","kw":"#38c8ff","anim":"glowpulse","box":null,"pos":"center","upper":0,"weight":900,"glow":0.15,"stroke":0.1,"scale":1.06,"ls":0,"mw":2,"rtl":1},
+  {"id":"urdu-podcast","name":"Urdu Podcast","cat":"Urdu/RTL","sample":"بہت *خوبصورت*","font":"sans","fill":"#fff7d6","kw":"#ffe600","anim":"slideup","box":null,"pos":"lower","upper":0,"weight":900,"glow":0.3,"stroke":0.08,"scale":1.02,"ls":0,"mw":3,"rtl":1},
+  {"id":"urdu-bold","name":"Urdu Bold","cat":"Urdu/RTL","sample":"اردو *کیپشن*","font":"rounded","fill":"#eaffea","kw":"#ff8a00","anim":"bounce","box":null,"pos":"center","upper":0,"weight":900,"glow":0.5,"stroke":0.12,"scale":0.98,"ls":0,"mw":4,"rtl":1},
+  {"id":"urdu-neon","name":"Urdu Neon","cat":"Urdu/RTL","sample":"یہ *زبردست* ہے","font":"serif","fill":"#eaffea","kw":"#3dff6e","anim":"pop","box":null,"pos":"lower","upper":0,"weight":900,"glow":0.15,"stroke":0.1,"scale":1.06,"ls":0,"mw":2,"rtl":1},
+  {"id":"urdu-minimal","name":"Urdu Minimal","cat":"Urdu/RTL","sample":"*دیکھیں* آخر تک","font":"sans","fill":"#ffffff","kw":"#ffd166","anim":"fade","box":null,"pos":"center","upper":0,"weight":900,"glow":0.3,"stroke":0.08,"scale":1.02,"ls":0,"mw":3,"rtl":1},
+  {"id":"urdu-gold","name":"Urdu Gold","cat":"Urdu/RTL","sample":"بہت *خوبصورت*","font":"rounded","fill":"#ffffff","kw":"#38c8ff","anim":"glowpulse","box":null,"pos":"lower","upper":0,"weight":900,"glow":0.5,"stroke":0.12,"scale":0.98,"ls":0,"mw":4,"rtl":1},
+  {"id":"urdu-kids","name":"Urdu Kids","cat":"Urdu/RTL","sample":"اردو *کیپشن*","font":"serif","fill":"#fff7d6","kw":"#ffe600","anim":"slideup","box":null,"pos":"center","upper":0,"weight":900,"glow":0.15,"stroke":0.1,"scale":1.06,"ls":0,"mw":2,"rtl":1},
+  {"id":"urdu-motivation","name":"Urdu Motivation","cat":"Urdu/RTL","sample":"یہ *زبردست* ہے","font":"sans","fill":"#fff7d6","kw":"#ff8a00","anim":"bounce","box":null,"pos":"lower","upper":0,"weight":900,"glow":0.3,"stroke":0.08,"scale":1.02,"ls":0,"mw":3,"rtl":1},
+  {"id":"retro-vhs","name":"Retro VHS","cat":"Retro","sample":"*RETRO* VIBES","font":"mono","fill":"#ffe9c9","kw":"#ff2fb3","anim":"typewriter","box":"rgba(40,16,0,.65)","pos":"center","upper":1,"weight":800,"glow":0.2,"stroke":0.08,"scale":0.96,"ls":0.05,"mw":3},
+  {"id":"retro-80s","name":"Retro 80s","cat":"Retro","sample":"BACK TO *80s*","font":"impact","fill":"#ffe9c9","kw":"#ff4747","anim":"pop","box":"rgba(0,0,0,.6)","pos":"lower","upper":1,"weight":800,"glow":0.35,"stroke":0.12,"scale":1.0,"ls":0.03,"mw":4},
+  {"id":"retro-arcade","name":"Retro Arcade","cat":"Retro","sample":"OLD *SCHOOL*","font":"rounded","fill":"#ffd6f2","kw":"#00c2a8","anim":"bounce","box":"rgba(40,16,0,.65)","pos":"center","upper":1,"weight":800,"glow":0.1,"stroke":0.1,"scale":0.92,"ls":0.08,"mw":2},
+  {"id":"retro-film","name":"Retro Film","cat":"Retro","sample":"*VHS* DAYS","font":"serif","fill":"#ffd6f2","kw":"#ff6a00","anim":"fade","box":"rgba(0,0,0,.6)","pos":"lower","upper":1,"weight":800,"glow":0.2,"stroke":0.08,"scale":0.96,"ls":0.05,"mw":3},
+  {"id":"retro-typewriter","name":"Retro Typewriter","cat":"Retro","sample":"*RETRO* VIBES","font":"mono","fill":"#d6f2ff","kw":"#ffe600","anim":"typewriter","box":"rgba(40,16,0,.65)","pos":"center","upper":1,"weight":800,"glow":0.35,"stroke":0.12,"scale":1.0,"ls":0.03,"mw":4},
+  {"id":"retro-sunset","name":"Retro Sunset","cat":"Retro","sample":"BACK TO *80s*","font":"impact","fill":"#d6f2ff","kw":"#ff2fb3","anim":"pop","box":"rgba(0,0,0,.6)","pos":"lower","upper":1,"weight":800,"glow":0.1,"stroke":0.1,"scale":0.92,"ls":0.08,"mw":2},
+  {"id":"retro-comic","name":"Retro Comic","cat":"Retro","sample":"OLD *SCHOOL*","font":"rounded","fill":"#fff3d6","kw":"#ff4747","anim":"bounce","box":"rgba(40,16,0,.65)","pos":"center","upper":1,"weight":800,"glow":0.2,"stroke":0.08,"scale":0.96,"ls":0.05,"mw":3},
+  {"id":"retro-polaroid","name":"Retro Polaroid","cat":"Retro","sample":"*VHS* DAYS","font":"serif","fill":"#fff3d6","kw":"#00c2a8","anim":"fade","box":"rgba(0,0,0,.6)","pos":"lower","upper":1,"weight":800,"glow":0.35,"stroke":0.12,"scale":1.0,"ls":0.03,"mw":4},
+  {"id":"retro-neon-diner","name":"Retro Neon Diner","cat":"Retro","sample":"*RETRO* VIBES","font":"mono","fill":"#ffe9c9","kw":"#ff6a00","anim":"typewriter","box":"rgba(40,16,0,.65)","pos":"center","upper":1,"weight":800,"glow":0.1,"stroke":0.1,"scale":0.92,"ls":0.08,"mw":2},
+  {"id":"retro-cassette","name":"Retro Cassette","cat":"Retro","sample":"BACK TO *80s*","font":"impact","fill":"#ffe9c9","kw":"#ffe600","anim":"pop","box":"rgba(0,0,0,.6)","pos":"lower","upper":1,"weight":800,"glow":0.2,"stroke":0.08,"scale":0.96,"ls":0.05,"mw":3},
+  {"id":"luxury-gold-serif","name":"Luxury Gold Serif","cat":"Luxury","sample":"Pure *luxury*","font":"elegant","fill":"#f7ead0","kw":"#f2d98c","anim":"fade","box":"rgba(10,8,2,.72)","pos":"center","upper":0,"weight":700,"glow":0.35,"stroke":0.03,"scale":0.92,"ls":0.06,"mw":3},
+  {"id":"luxury-black-gold","name":"Luxury Black Gold","cat":"Luxury","sample":"Golden *hour*","font":"serif","fill":"#f7ead0","kw":"#ffd166","anim":"sweep","box":"rgba(16,10,24,.65)","pos":"lower","upper":0,"weight":700,"glow":0.5,"stroke":0.05,"scale":0.88,"ls":0.1,"mw":2},
+  {"id":"luxury-champagne","name":"Luxury Champagne","cat":"Luxury","sample":"Simply *royal*","font":"sans","fill":"#ffffff","kw":"#2ee6a8","anim":"glowpulse","box":null,"pos":"center","upper":0,"weight":700,"glow":0.25,"stroke":0.04,"scale":0.96,"ls":0.04,"mw":4},
+  {"id":"luxury-emerald","name":"Luxury Emerald","cat":"Luxury","sample":"Timeless *style*","font":"elegant","fill":"#ffffff","kw":"#d4af37","anim":"slideup","box":"rgba(10,8,2,.72)","pos":"lower","upper":0,"weight":700,"glow":0.35,"stroke":0.03,"scale":0.92,"ls":0.06,"mw":3},
+  {"id":"luxury-royal","name":"Luxury Royal","cat":"Luxury","sample":"Pure *luxury*","font":"serif","fill":"#e9f5ee","kw":"#e8c7ff","anim":"fade","box":"rgba(16,10,24,.65)","pos":"center","upper":0,"weight":700,"glow":0.5,"stroke":0.05,"scale":0.88,"ls":0.1,"mw":2,"grad":["#d4af37","#fff3d6"]},
+  {"id":"luxury-pearl","name":"Luxury Pearl","cat":"Luxury","sample":"Golden *hour*","font":"sans","fill":"#e9f5ee","kw":"#f2d98c","anim":"sweep","box":null,"pos":"lower","upper":0,"weight":700,"glow":0.25,"stroke":0.04,"scale":0.96,"ls":0.04,"mw":4},
+  {"id":"luxury-diamond","name":"Luxury Diamond","cat":"Luxury","sample":"Simply *royal*","font":"elegant","fill":"#f7ead0","kw":"#ffd166","anim":"glowpulse","box":"rgba(10,8,2,.72)","pos":"center","upper":0,"weight":700,"glow":0.35,"stroke":0.03,"scale":0.92,"ls":0.06,"mw":3},
+  {"id":"luxury-velvet","name":"Luxury Velvet","cat":"Luxury","sample":"Timeless *style*","font":"serif","fill":"#f7ead0","kw":"#2ee6a8","anim":"slideup","box":"rgba(16,10,24,.65)","pos":"lower","upper":0,"weight":700,"glow":0.5,"stroke":0.05,"scale":0.88,"ls":0.1,"mw":2},
+  {"id":"kids-rainbow","name":"Kids Rainbow","cat":"Kids/Fun","sample":"*WOW* FUN!","font":"rounded","fill":"#ffffff","kw":"#ffb02e","anim":"bounce","box":null,"pos":"center","upper":1,"weight":900,"glow":0.3,"stroke":0.11,"scale":1.04,"ls":0.01,"mw":3},
+  {"id":"kids-bubble","name":"Kids Bubble","cat":"Kids/Fun","sample":"SING AND *DANCE*","font":"sans","fill":"#ffffff","kw":"#ff4fd8","anim":"pop","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.45,"stroke":0.16,"scale":1.0,"ls":0.03,"mw":2},
+  {"id":"kids-sunny","name":"Kids Sunny","cat":"Kids/Fun","sample":"*SUPER* STAR","font":"black","fill":"#fff7d6","kw":"#ffb02e","anim":"karaoke","box":null,"pos":"center","upper":1,"weight":900,"glow":0.2,"stroke":0.14,"scale":1.08,"ls":0.01,"mw":4},
+  {"id":"kids-candy","name":"Kids Candy","cat":"Kids/Fun","sample":"YAY *YAY* YAY","font":"rounded","fill":"#fff7d6","kw":"#ff4fd8","anim":"slideup","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.3,"stroke":0.11,"scale":1.04,"ls":0.03,"mw":3},
+  {"id":"kids-balloon","name":"Kids Balloon","cat":"Kids/Fun","sample":"*WOW* FUN!","font":"sans","fill":"#ffe8fb","kw":"#ffb02e","anim":"bounce","box":null,"pos":"center","upper":1,"weight":900,"glow":0.45,"stroke":0.16,"scale":1.0,"ls":0.01,"mw":2,"grad":["#ffb02e","#ffffff"]},
+  {"id":"kids-star","name":"Kids Star","cat":"Kids/Fun","sample":"SING AND *DANCE*","font":"black","fill":"#ffe8fb","kw":"#ff4fd8","anim":"pop","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.2,"stroke":0.14,"scale":1.08,"ls":0.03,"mw":4},
+  {"id":"kids-playful","name":"Kids Playful","cat":"Kids/Fun","sample":"*SUPER* STAR","font":"rounded","fill":"#ffffff","kw":"#ffb02e","anim":"karaoke","box":null,"pos":"center","upper":1,"weight":900,"glow":0.3,"stroke":0.11,"scale":1.04,"ls":0.01,"mw":3},
+  {"id":"kids-jungle","name":"Kids Jungle","cat":"Kids/Fun","sample":"YAY *YAY* YAY","font":"sans","fill":"#ffffff","kw":"#ff4fd8","anim":"slideup","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.45,"stroke":0.16,"scale":1.0,"ls":0.03,"mw":2},
+  {"id":"kids-ocean","name":"Kids Ocean","cat":"Kids/Fun","sample":"*WOW* FUN!","font":"black","fill":"#fff7d6","kw":"#ffb02e","anim":"bounce","box":null,"pos":"center","upper":1,"weight":900,"glow":0.2,"stroke":0.14,"scale":1.08,"ls":0.01,"mw":4},
+  {"id":"kids-superhero","name":"Kids Superhero","cat":"Kids/Fun","sample":"SING AND *DANCE*","font":"rounded","fill":"#fff7d6","kw":"#ff4fd8","anim":"pop","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.3,"stroke":0.11,"scale":1.04,"ls":0.03,"mw":3},
+  {"id":"horror-blood","name":"Horror Blood","cat":"Horror","sample":"*DON'T* LOOK","font":"serif","fill":"#e8e8e8","kw":"#8dff57","anim":"shake","box":"rgba(0,0,0,.78)","pos":"center","upper":1,"weight":900,"glow":0.55,"stroke":0.09,"scale":1.02,"ls":0.04,"mw":2},
+  {"id":"horror-ghost","name":"Horror Ghost","cat":"Horror","sample":"SO *SCARY*","font":"impact","fill":"#e8e8e8","kw":"#ff1a1a","anim":"fade","box":"rgba(30,0,0,.75)","pos":"lower","upper":1,"weight":900,"glow":0.35,"stroke":0.15,"scale":0.98,"ls":0.08,"mw":3},
+  {"id":"horror-dark-red","name":"Horror Dark Red","cat":"Horror","sample":"*RUN* NOW","font":"mono","fill":"#ffd9d9","kw":"#c9c9c9","anim":"glowpulse","box":null,"pos":"center","upper":1,"weight":900,"glow":0.7,"stroke":0.12,"scale":1.06,"ls":0.02,"mw":2},
+  {"id":"horror-creepy-green","name":"Horror Creepy Green","cat":"Horror","sample":"DARK *NIGHT*","font":"elegant","fill":"#ffd9d9","kw":"#ff7a1a","anim":"typewriter","box":"rgba(0,0,0,.78)","pos":"lower","upper":1,"weight":900,"glow":0.55,"stroke":0.09,"scale":1.02,"ls":0.04,"mw":2},
+  {"id":"horror-night","name":"Horror Night","cat":"Horror","sample":"*DON'T* LOOK","font":"serif","fill":"#d9ffd9","kw":"#8dff57","anim":"shake","box":"rgba(30,0,0,.75)","pos":"center","upper":1,"weight":900,"glow":0.35,"stroke":0.15,"scale":0.98,"ls":0.08,"mw":3},
+  {"id":"horror-scream","name":"Horror Scream","cat":"Horror","sample":"SO *SCARY*","font":"impact","fill":"#d9ffd9","kw":"#ff1a1a","anim":"fade","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.7,"stroke":0.12,"scale":1.06,"ls":0.02,"mw":2},
+  {"id":"horror-shadow","name":"Horror Shadow","cat":"Horror","sample":"*RUN* NOW","font":"mono","fill":"#e8e8e8","kw":"#c9c9c9","anim":"glowpulse","box":"rgba(0,0,0,.78)","pos":"center","upper":1,"weight":900,"glow":0.55,"stroke":0.09,"scale":1.02,"ls":0.04,"mw":2},
+  {"id":"horror-pumpkin","name":"Horror Pumpkin","cat":"Horror","sample":"DARK *NIGHT*","font":"elegant","fill":"#e8e8e8","kw":"#ff7a1a","anim":"typewriter","box":"rgba(30,0,0,.75)","pos":"lower","upper":1,"weight":900,"glow":0.35,"stroke":0.15,"scale":0.98,"ls":0.08,"mw":3},
+  {"id":"sports-victory","name":"Sports Victory","cat":"Sports","sample":"*GOAL* GOAL!","font":"impact","fill":"#ffffff","kw":"#3dff6e","anim":"pop","box":null,"pos":"center","upper":1,"weight":900,"glow":0.3,"stroke":0.12,"scale":1.06,"ls":0.02,"mw":3},
+  {"id":"sports-stadium","name":"Sports Stadium","cat":"Sports","sample":"CHAMPION *MODE*","font":"black","fill":"#ffffff","kw":"#ff8a00","anim":"slideup","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.45,"stroke":0.17,"scale":1.0,"ls":0.04,"mw":2},
+  {"id":"sports-champion-gold","name":"Sports Champion Gold","cat":"Sports","sample":"*WINNER* TAKES ALL","font":"condensed","fill":"#fff7d6","kw":"#ff4747","anim":"shake","box":null,"pos":"center","upper":1,"weight":900,"glow":0.2,"stroke":0.15,"scale":1.1,"ls":0.02,"mw":3},
+  {"id":"sports-speed","name":"Sports Speed","cat":"Sports","sample":"SO *FAST*","font":"impact","fill":"#fff7d6","kw":"#ffe600","anim":"bounce","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.3,"stroke":0.12,"scale":1.06,"ls":0.04,"mw":3},
+  {"id":"sports-goal","name":"Sports Goal","cat":"Sports","sample":"*GOAL* GOAL!","font":"black","fill":"#eaf6ff","kw":"#38c8ff","anim":"pop","box":null,"pos":"center","upper":1,"weight":900,"glow":0.45,"stroke":0.17,"scale":1.0,"ls":0.02,"mw":2},
+  {"id":"sports-knockout","name":"Sports Knockout","cat":"Sports","sample":"CHAMPION *MODE*","font":"condensed","fill":"#eaf6ff","kw":"#3dff6e","anim":"slideup","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.2,"stroke":0.15,"scale":1.1,"ls":0.04,"mw":3},
+  {"id":"sports-racing","name":"Sports Racing","cat":"Sports","sample":"*WINNER* TAKES ALL","font":"impact","fill":"#ffffff","kw":"#ff8a00","anim":"shake","box":null,"pos":"center","upper":1,"weight":900,"glow":0.3,"stroke":0.12,"scale":1.06,"ls":0.02,"mw":3},
+  {"id":"sports-trophy","name":"Sports Trophy","cat":"Sports","sample":"SO *FAST*","font":"black","fill":"#ffffff","kw":"#ff4747","anim":"bounce","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.45,"stroke":0.17,"scale":1.0,"ls":0.04,"mw":2},
+  {"id":"sports-team-blue","name":"Sports Team Blue","cat":"Sports","sample":"*GOAL* GOAL!","font":"condensed","fill":"#fff7d6","kw":"#ffe600","anim":"pop","box":null,"pos":"center","upper":1,"weight":900,"glow":0.2,"stroke":0.15,"scale":1.1,"ls":0.02,"mw":3},
+  {"id":"sports-final-whistle","name":"Sports Final Whistle","cat":"Sports","sample":"CHAMPION *MODE*","font":"impact","fill":"#fff7d6","kw":"#38c8ff","anim":"slideup","box":null,"pos":"lower","upper":1,"weight":900,"glow":0.3,"stroke":0.12,"scale":1.06,"ls":0.04,"mw":3}
 ];
-function capStyle(){ 
-  for(var i=0;i<CAP_STYLES.length;i++) if(CAP_STYLES[i].id===state.capStyle) return CAP_STYLES[i];
+
+var FONT_STACKS = {
+  black:"'Arial Black','Archivo Black',system-ui,sans-serif",
+  impact:"Impact,'Arial Narrow Bold','Franklin Gothic Medium',sans-serif",
+  sans:"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
+  condensed:"'Arial Narrow','Roboto Condensed',Impact,sans-serif",
+  rounded:"'Trebuchet MS','Comic Sans MS',Verdana,sans-serif",
+  serif:"Georgia,'Times New Roman',serif",
+  elegant:"'Palatino Linotype','Book Antiqua',Georgia,serif",
+  mono:"'Courier New',ui-monospace,monospace"
+};
+var STYLE_CATS = ["All","Trending Viral","Karaoke","Bold","Neon/Glow","Minimal","News","Gaming",
+  "Motivation","Podcast","Urdu/RTL","Retro","Luxury","Kids/Fun","Horror","Sports","★ Favorites","Recent"];
+var LEGACY_STYLES = {beast:"mrbeast-glow",hormozi:"hormozi-yellow",karaoke:"karaoke-pop",
+  pop:"viral-yellow-pop",bounce:"submagic-bounce",highlight:"punch-word",minimal:"minimal-white",
+  neon:"neon-cyan",news:"news-breaking",gaming:"gaming-level-up",motivation:"motivation-gold",urdu:"urdu-rtl-classic"};
+function styleById(id){
+  if(LEGACY_STYLES[id]) id = LEGACY_STYLES[id];
+  for(var i=0;i<CAP_STYLES.length;i++) if(CAP_STYLES[i].id===id) return CAP_STYLES[i];
   return CAP_STYLES[0];
 }
-function sampleHtml(s){
-  return escapeHtml(s).replace(/\*([^*]+)\*/g,'<span style="color:var(--accent)">$1</span>');
+function capStyle(){ return styleById(state.capStyle); }
+function loadStylePrefs(){
+  try{
+    state.favStyles = JSON.parse(localStorage.getItem("clipzylo_fav_styles")||"[]");
+    state.recentStyles = JSON.parse(localStorage.getItem("clipzylo_recent_styles")||"[]");
+  }catch(e){ state.favStyles=[]; state.recentStyles=[]; }
 }
-function buildStyleGrid(){
-  var grid = $("styleGrid"); grid.innerHTML = "";
-  CAP_STYLES.forEach(function(st){
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "styleBtn" + (st.id===state.capStyle ? " on" : "");
-    b.dataset.style = st.id;
-    b.innerHTML = '<span class="sample">' + sampleHtml(st.sample) + '</span>' +
-      '<span class="sname">' + escapeHtml(st.name) + '</span>';
-    b.addEventListener("click", function(){
-      state.capStyle = st.id;
-      Array.prototype.forEach.call(grid.children,function(c){ c.classList.remove("on"); });
-      b.classList.add("on");
-      if(st.pos){ state.capPos = st.pos; syncSeg("capPos","data-pos",st.pos); }
-      if(!$("capText").value.trim()){
-        $("capText").value = st.rtl ? "یہ *زبردست* ہے 100 فیصد" : "This is *amazing* 100 percent";
-        state.cues = null; parseCaptions();
-      }
-      scheduleAutosave();
+function saveStylePrefs(){
+  try{
+    localStorage.setItem("clipzylo_fav_styles", JSON.stringify(state.favStyles.slice(0,60)));
+    localStorage.setItem("clipzylo_recent_styles", JSON.stringify(state.recentStyles.slice(0,12)));
+  }catch(e){}
+}
+function isFav(id){ return state.favStyles.indexOf(id) !== -1; }
+function toggleFav(id){
+  var i = state.favStyles.indexOf(id);
+  if(i === -1) state.favStyles.unshift(id); else state.favStyles.splice(i,1);
+  saveStylePrefs(); buildStyleCats(); renderStyleGallery(); updateStyleInfo();
+}
+function sampleHtml(st){
+  var inner = escapeHtml(st.sample).replace(/\*([^*]+)\*/g,
+    '<span style="color:'+st.kw+'">$1</span>');
+  var css = "font-family:"+FONT_STACKS[st.font]+";font-weight:"+st.weight+
+    ";color:"+st.fill+";letter-spacing:"+(st.ls||0)+"em"+
+    ";text-transform:"+(st.upper?"uppercase":"none")+
+    ";text-shadow:2px 2px 0 rgba(0,0,0,.9)"+(st.glow?(",0 0 "+Math.round(st.glow*22)+"px "+st.kw):"")+
+    (st.box?(";background:"+st.box):"")+(st.rtl?";direction:rtl":"");
+  return '<span class="sample" style="'+css+'">'+inner+'</span>';
+}
+function filteredStyles(){
+  var q = state.styleQuery.trim().toLowerCase();
+  if(q) return CAP_STYLES.filter(function(st){
+    return (st.name+" "+st.cat+" "+st.anim).toLowerCase().indexOf(q) !== -1;
+  });
+  if(state.styleCat === "All") return CAP_STYLES.slice();
+  if(state.styleCat === "★ Favorites")
+    return state.favStyles.map(styleById).filter(function(st,i,a){ return a.indexOf(st)===i; });
+  if(state.styleCat === "Recent")
+    return state.recentStyles.map(styleById).filter(function(st,i,a){ return a.indexOf(st)===i; });
+  return CAP_STYLES.filter(function(st){ return st.cat === state.styleCat; });
+}
+function updateStyleInfo(){
+  var st = capStyle();
+  var trend = CAP_STYLES.filter(function(x){ return x.cat==="Trending Viral"; }).length;
+  $("styleCount").textContent = CAP_STYLES.length+" styles · "+trend+" trending viral";
+  if($("styleBadge")) $("styleBadge").textContent = CAP_STYLES.length;
+  if($("trendBadge")) $("trendBadge").textContent = trend;
+  $("styleInfo").innerHTML = "Selected: <b>"+escapeHtml(st.name)+"</b> · "+escapeHtml(st.cat)+
+    " · animation: "+escapeHtml(st.anim)+" · "+st.mw+" words/line"+
+    (isFav(st.id) ? " · ★ favorite" : "");
+  $("favStyleBtn").textContent = isFav(st.id) ? "★ Favorited" : "☆ Favorite";
+}
+function renderStyleGallery(){
+  var grid = $("styleGrid"); if(!grid) return;
+  var list = filteredStyles();
+  grid.innerHTML = "";
+  if(!list.length){
+    grid.innerHTML = '<p class="hint" style="grid-column:1/-1;padding:10px">Is category mein abhi koi style nahi — '+
+      (state.styleCat==="★ Favorites" ? "kisi style par ☆ dabakar favorite banayein." :
+       state.styleCat==="Recent" ? "koi style select karein, woh yahan aa jayega." :
+       "search badal kar try karein.")+"</p>";
+    $("styleMoreBtn").style.display = "none";
+    return;
+  }
+  /* lazy chunk: first 48 swatches, rest on demand — gallery page ko slow nahi karti */
+  list.slice(0, state.styleLimit).forEach(function(st){
+    var b = document.createElement("div");
+    b.className = "styleBtn" + (st.id===capStyle().id ? " on" : "");
+    b.setAttribute("role","button"); b.tabIndex = 0;
+    b.setAttribute("aria-label","Caption style "+st.name);
+    b.innerHTML = '<span class="favStar'+(isFav(st.id)?" on":"")+'" title="Favorite">'+
+      (isFav(st.id)?"★":"☆")+"</span>" + sampleHtml(st) +
+      '<span class="sname">'+escapeHtml(st.name)+'</span>'+
+      '<span class="scat">'+escapeHtml(st.cat)+" · "+escapeHtml(st.anim)+"</span>";
+    b.addEventListener("click", function(e){
+      if(e.target.classList.contains("favStar")){ toggleFav(st.id); return; }
+      applyCapStyle(st.id);
+    });
+    b.addEventListener("keydown", function(e){
+      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); applyCapStyle(st.id); }
     });
     grid.appendChild(b);
   });
+  var more = $("styleMoreBtn");
+  if(list.length > state.styleLimit){
+    more.style.display = "";
+    more.textContent = "Show more styles ("+(list.length-state.styleLimit)+" aur)";
+  } else more.style.display = "none";
 }
+function buildStyleCats(){
+  var wrap = $("styleCats"); wrap.innerHTML = "";
+  STYLE_CATS.forEach(function(cat){
+    var n = cat==="All" ? CAP_STYLES.length :
+      cat==="★ Favorites" ? state.favStyles.length :
+      cat==="Recent" ? state.recentStyles.length :
+      CAP_STYLES.filter(function(st){ return st.cat===cat; }).length;
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = cat+" ("+n+")";
+    b.className = state.styleCat===cat && !state.styleQuery ? "on" : "";
+    b.addEventListener("click", function(){
+      state.styleCat = cat; state.styleQuery = ""; $("styleSearch").value = "";
+      state.styleLimit = 48; buildStyleCats(); renderStyleGallery();
+    });
+    wrap.appendChild(b);
+  });
+}
+function applyCapStyle(id){
+  var st = styleById(id);
+  state.capStyle = st.id;
+  state.recentStyles = [st.id].concat(state.recentStyles.filter(function(x){ return x!==st.id; })).slice(0,12);
+  saveStylePrefs();
+  if(st.pos){ state.capPos = st.pos; syncSeg("capPos","data-pos",st.pos); }
+  state.maxWords = st.mw || 3;
+  $("maxWords").value = state.maxWords; $("maxWordsVal").textContent = state.maxWords;
+  if(!$("capText").value.trim()){
+    $("capText").value = st.rtl ? "یہ *زبردست* ہے 100 فیصد" : "This is *amazing* — watch till the *end*";
+    state.cues = null;
+  }
+  if(state.transcript.length && state.cues) rebuildCuesFromTranscript(); else parseCaptions();
+  buildStyleCats(); renderStyleGallery(); updateStyleInfo(); drawThumbnail();
+  scheduleAutosave();
+}
+function populateStyleSelect(sel, sameLabel){
+  if(!sel) return;
+  sel.innerHTML = "";
+  var same = document.createElement("option");
+  same.value = "same"; same.textContent = sameLabel; sel.appendChild(same);
+  STYLE_CATS.slice(1,16).forEach(function(cat){
+    var group = document.createElement("optgroup"); group.label = cat;
+    CAP_STYLES.filter(function(st){ return st.cat===cat; }).forEach(function(st){
+      var o = document.createElement("option");
+      o.value = st.id; o.textContent = st.name; group.appendChild(o);
+    });
+    sel.appendChild(group);
+  });
+}
+function initStyleLibrary(){
+  loadStylePrefs();
+  state.capStyle = capStyle().id;
+  populateStyleSelect($("hookStyleSel"), "Same as caption style");
+  populateStyleSelect($("thumbStyleSel"), "Same as caption style");
+  buildStyleCats(); renderStyleGallery(); updateStyleInfo();
+}
+$("styleSearch").addEventListener("input", function(){
+  state.styleQuery = this.value; state.styleLimit = 48;
+  buildStyleCats(); renderStyleGallery();
+});
+$("styleMoreBtn").addEventListener("click", function(){
+  state.styleLimit += 48; renderStyleGallery();
+});
+$("randomStyleBtn").addEventListener("click", function(){
+  var st = CAP_STYLES[Math.floor(Math.random()*CAP_STYLES.length)];
+  state.styleCat = st.cat; state.styleQuery = ""; $("styleSearch").value = "";
+  state.styleLimit = 48; buildStyleCats();
+  applyCapStyle(st.id);
+});
+$("favStyleBtn").addEventListener("click", function(){ toggleFav(capStyle().id); buildStyleCats(); });
+
 function syncSeg(id, attr, val){
   Array.prototype.forEach.call($(id).children, function(c){
     c.classList.toggle("on", c.getAttribute(attr) === String(val));
@@ -693,31 +1106,96 @@ function wrapText(text, maxWidth){
   return lines.slice(0,3);
 }
 
+
+var POWER_EMOJI = {amazing:"🔥",insane:"🤯",crazy:"🤯",secret:"🤫",free:"🎁",money:"💰",rich:"💰",
+  million:"💰",shocking:"😱",shock:"😱",never:"🚫",stop:"✋",wait:"⏳",win:"🏆",winner:"🏆",
+  best:"⭐",fast:"⚡",speed:"⚡",love:"❤️",fire:"🔥",danger:"⚠️",warning:"⚠️",truth:"💯",
+  real:"💯",new:"✨",big:"💥",boom:"💥",king:"👑",goal:"⚽",dead:"💀",scary:"👻",wow:"😲",
+  believe:"😱",ending:"🎬",end:"🎬",gta:"🎮",level:"🎮",breaking:"🚨",news:"📰",gold:"🥇"};
+function cleanWord(t){ return t.toLowerCase().replace(/[^a-z0-9$%]/g,""); }
+function isAutoKeyword(word, idx, group){
+  if(!state.autoKw) return false;
+  var t = word.text, c = cleanWord(t);
+  if(/\d/.test(t) || /[$€£%]/.test(t) || /^(rs|pkr|usd)\.?$/i.test(t)) return true;
+  if(POWER_EMOJI[c]) return true;
+  if(idx > 0 && /^[A-Z][a-z]{2,}$/.test(t)) return true; /* naam (capitalized) */
+  if(/^[A-Z]{3,}$/.test(t) && group.some(function(w){ return !/^[A-Z]{3,}$/.test(w.text); })) return true;
+  return false;
+}
+function displayWords(words){
+  return words.map(function(word, idx){
+    var kw = word.kw || isAutoKeyword(word, idx, words);
+    var text = word.text;
+    if(state.emojiAuto && kw){
+      var em = POWER_EMOJI[cleanWord(text)] || (/\$|rs/i.test(text) ? "💰" : /\d/.test(text) ? "⭐" : "");
+      if(em && text.indexOf(em) === -1) text = text + " " + em;
+    }
+    return { text:text, kw:kw };
+  });
+}
+function hookStyleObj(){
+  if(state.applyHook || state.hookStyle === "same") return capStyle();
+  return styleById(state.hookStyle);
+}
 function drawHook(relT){
   var hook = $("hookText").value.trim();
   if(!hook || relT >= 2) return;
-  var w = canvas.width;
-  var fontSize = Math.round(w * 0.072);
-  ctx.font = "900 " + fontSize + "px system-ui, sans-serif";
-  var lines = wrapText(hook.toUpperCase(), w*0.84);
-  var lineH = fontSize * 1.18, padX = w*0.045, padY = fontSize*0.55;
-  var boxW = 0;
-  lines.forEach(function(l){ boxW = Math.max(boxW, ctx.measureText(l).width); });
+  var st = hookStyleObj(), w = canvas.width;
+  var pop = relT < 0.25 ? 1 + 0.16*(1 - relT/0.25) : 1;
+  var fontSize = Math.round(w * 0.072 * pop);
+  function setF(){ ctx.font = st.weight + " " + fontSize + "px " + FONT_STACKS[st.font]; }
+  setF();
+  try{ ctx.letterSpacing = Math.round(fontSize*(st.ls||0)) + "px"; }catch(e){}
+  var rawWords = hook.split(/\s+/).filter(Boolean).map(function(t){
+    return { text:t.replace(/^\*|\*$/g,""), kw:/^\*.+\*$/.test(t) };
+  });
+  var words = displayWords(rawWords).map(function(x){
+    return { text: st.upper ? x.text.toUpperCase() : x.text, kw:x.kw };
+  });
+  if(!words.some(function(x){ return x.kw; })){
+    var longest = words.reduce(function(a,b){ return b.text.length>a.text.length?b:a; }, words[0]);
+    if(longest) longest.kw = true;
+  }
+  var spaceW = ctx.measureText(" ").width, lines = [], line = [], lineW = 0;
+  words.forEach(function(word){
+    var ww = ctx.measureText(word.text).width;
+    if(line.length && lineW + spaceW + ww > w*0.82){ lines.push(line); line = []; lineW = 0; }
+    lineW += (line.length ? spaceW : 0) + ww; line.push(word);
+  });
+  if(line.length) lines.push(line);
+  lines = lines.slice(0,3);
+  var lineH = fontSize*1.18, padX = w*0.045, padY = fontSize*0.55, boxW = 0;
+  lines.forEach(function(l){
+    var lw = l.reduce(function(a,x){ return a+ctx.measureText(x.text).width; },0) + spaceW*(l.length-1);
+    boxW = Math.max(boxW, lw);
+  });
   boxW += padX*2;
   var boxH = lines.length*lineH + padY*2 - (lineH-fontSize);
-  var x = (w-boxW)/2, y = canvas.height*0.055;
+  var x0 = (w-boxW)/2, y0 = canvas.height*0.055;
   var alpha = relT > 1.7 ? clamp((2-relT)/0.3,0,1) : 1;
+  var kwColor = state.capColorOverride ? state.capColor : st.kw;
   ctx.save(); ctx.globalAlpha = alpha;
-  ctx.fillStyle = "rgba(5,7,11,.82)";
+  ctx.fillStyle = st.box || "rgba(5,7,11,.82)";
   ctx.beginPath();
-  if(ctx.roundRect) ctx.roundRect(x,y,boxW,boxH,18); else ctx.rect(x,y,boxW,boxH);
+  if(ctx.roundRect) ctx.roundRect(x0,y0,boxW,boxH,18); else ctx.rect(x0,y0,boxW,boxH);
   ctx.fill();
-  ctx.strokeStyle = "#c6f135"; ctx.lineWidth = Math.max(2,w*0.004); ctx.stroke();
-  ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  lines.forEach(function(l,i){
-    ctx.fillText(l, w/2, y + padY + fontSize/2 + i*lineH);
+  ctx.strokeStyle = kwColor; ctx.lineWidth = Math.max(2,w*0.004); ctx.stroke();
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  lines.forEach(function(l, li){
+    var lw = l.reduce(function(a,x){ return a+ctx.measureText(x.text).width; },0) + spaceW*(l.length-1);
+    var x = (w-lw)/2, y = y0 + padY + fontSize/2 + li*lineH;
+    l.forEach(function(word){
+      ctx.strokeStyle = "rgba(0,0,0,.9)";
+      ctx.lineWidth = Math.max(2, fontSize*(st.stroke||.1)*state.strokeScale);
+      ctx.strokeText(word.text, x, y);
+      ctx.fillStyle = word.kw ? kwColor : st.fill;
+      ctx.shadowColor = kwColor; ctx.shadowBlur = word.kw ? fontSize*(st.glow||0) : 0;
+      ctx.fillText(word.text, x, y);
+      x += ctx.measureText(word.text).width + spaceW;
+    });
   });
   ctx.restore();
+  try{ ctx.letterSpacing = "0px"; }catch(e){}
 }
 
 function currentCaptionGroup(relT, clipDur){
@@ -739,80 +1217,157 @@ function currentCaptionGroup(relT, clipDur){
 function drawCaptions(relT, clipDur){
   var cur = currentCaptionGroup(relT, clipDur);
   if(!cur || !cur.words.length) return;
-  var st = capStyle();
-  var group = cur.words.map(function(word){
-    return { text: st.upper ? word.text.toUpperCase() : word.text,
-             kw: word.kw || /\d/.test(word.text) };
+  var st = capStyle(), w = canvas.width, now = performance.now();
+  var group = displayWords(cur.words).map(function(x){
+    return { text: st.upper ? x.text.toUpperCase() : x.text, kw:x.kw };
   });
-  var hasKw = group.some(function(w){ return w.kw; });
-  var longest = group.reduce(function(a,b){ return b.text.length > a.text.length ? b : a; }, group[0]);
-  var kwColor = st.plain ? "#ffffff" : (st.color || state.capColor);
-  var w = canvas.width;
-  var animScale = 1, yOff = 0;
+  if(!group.some(function(x){ return x.kw; })){
+    var longest = group.reduce(function(a,b){ return b.text.length>a.text.length?b:a; }, group[0]);
+    if(longest) longest.kw = true;
+  }
+  /* typewriter: characters reveal with progress */
+  if(st.anim === "typewriter"){
+    var total = group.reduce(function(a,x){ return a+x.text.length+1; },0);
+    var show = Math.max(1, Math.ceil(cur.prog*total)), left = show;
+    group = group.map(function(x){
+      var t = x.text.slice(0, Math.max(0,left)); left -= x.text.length+1;
+      return { text:t, kw:x.kw };
+    }).filter(function(x){ return x.text.length; });
+    if(!group.length) return;
+  }
+  var kwColor = state.capColorOverride ? state.capColor : st.kw;
+  var animScale = 1, yOff = 0, alpha = 1;
   if(st.anim === "pop") animScale = 1 + 0.18*Math.max(0, 1 - cur.prog*4);
-  if(st.anim === "bounce") yOff = -Math.abs(Math.sin(cur.prog*Math.PI*2)) * w*0.012;
+  if(st.anim === "slideup"){
+    var e = Math.min(1, cur.prog*3); e = 1-Math.pow(1-e,3);
+    yOff = (1-e)*w*0.05; alpha = Math.min(1, cur.prog*4+0.15);
+  }
+  if(st.anim === "fade") alpha = Math.min(1, cur.prog*4+0.1);
+  var glowF = st.glow || 0;
+  if(st.anim === "glowpulse") glowF = glowF*(0.65+0.6*Math.abs(Math.sin(now/220))) + 0.12;
   var fontSize = Math.round(w * 0.095 * state.capSize * (st.scale||1) * animScale);
-  var weight = st.weight || 900;
-  var family = st.font || "system-ui, sans-serif";
-  function setFont(){ ctx.font = weight + " " + fontSize + "px " + family; }
+  function setFont(){ ctx.font = st.weight + " " + fontSize + "px " + FONT_STACKS[st.font]; }
   setFont();
+  try{ ctx.letterSpacing = Math.round(fontSize*(st.ls||0)) + "px"; }catch(e){}
   var spaceW = ctx.measureText(" ").width;
-  function totalWidth(){
-    return group.reduce(function(sum,word){ return sum + ctx.measureText(word.text).width; },0)
-      + spaceW*(group.length-1);
+  function linesOf(){
+    var lines = [];
+    for(var i=0;i<group.length;i+=state.maxWords) lines.push(group.slice(i,i+state.maxWords));
+    return lines.slice(0, Math.max(1,state.lineCount));
   }
-  while(totalWidth() > w*0.92 && fontSize > 18){ fontSize -= 4; setFont(); spaceW = ctx.measureText(" ").width; }
-  var y = canvas.height * (state.capPos === "center" ? 0.52 : 0.74) + yOff;
-  ctx.save();
+  function lineWidth(l){
+    return l.reduce(function(a,x){ return a+ctx.measureText(x.text).width; },0) + spaceW*(l.length-1);
+  }
+  var lines = linesOf();
+  while(lines.some(function(l){ return lineWidth(l) > w*0.92; }) && fontSize > 16){
+    fontSize -= 4; setFont(); spaceW = ctx.measureText(" ").width;
+    try{ ctx.letterSpacing = Math.round(fontSize*(st.ls||0)) + "px"; }catch(e){}
+  }
+  var lineH = fontSize*1.2;
+  var yBase = canvas.height * (state.capPos==="top" ? 0.22 : state.capPos==="center" ? 0.52 : 0.74) + yOff;
+  var yStart = yBase - (lines.length-1)*lineH/2;
+  ctx.save(); ctx.globalAlpha = alpha;
   ctx.textBaseline = "middle"; ctx.lineJoin = "round";
-  if(st.rtl){
-    var line = group.map(function(x){ return x.text.replace(/\*/g,""); }).join(" ");
-    ctx.direction = "rtl"; ctx.textAlign = "center";
-    ctx.strokeStyle = "rgba(0,0,0,.92)";
-    ctx.lineWidth = Math.max(3, fontSize*(st.stroke||.1));
-    ctx.strokeText(line, w/2, y);
-    ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = kwColor; ctx.shadowBlur = fontSize*(st.glow||0);
-    ctx.fillText(line, w/2, y);
-    ctx.restore(); return;
-  }
-  var tw = totalWidth(), x = (w - tw)/2;
-  if(st.box){
-    ctx.fillStyle = st.box;
+  var box = state.pill==="on" ? "rgba(0,0,0,.72)" : state.pill==="off" ? null : st.box;
+  if(box){
+    var bw = Math.max.apply(null, lines.map(lineWidth));
     var padX = w*0.035, padY = fontSize*0.42;
+    ctx.fillStyle = box;
     ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(x-padX, y-fontSize/2-padY, tw+padX*2, fontSize+padY*2, 14);
-    else ctx.rect(x-padX, y-fontSize/2-padY, tw+padX*2, fontSize+padY*2);
+    var bx=(w-bw)/2-padX, by=yStart-fontSize/2-padY, bh=(lines.length-1)*lineH+fontSize+padY*2;
+    if(ctx.roundRect) ctx.roundRect(bx,by,bw+padX*2,bh,14); else ctx.rect(bx,by,bw+padX*2,bh);
     ctx.fill();
   }
+  if(st.rtl){
+    ctx.direction = "rtl"; ctx.textAlign = "center";
+    lines.forEach(function(l, li){
+      var line = l.map(function(x){ return x.text; }).join(" ");
+      var y = yStart + li*lineH;
+      ctx.strokeStyle = "rgba(0,0,0,.92)";
+      ctx.lineWidth = Math.max(2, fontSize*(st.stroke||.1)*state.strokeScale);
+      ctx.strokeText(line, w/2, y);
+      ctx.fillStyle = st.fill;
+      ctx.shadowColor = kwColor; ctx.shadowBlur = fontSize*glowF;
+      ctx.fillText(line, w/2, y);
+    });
+    ctx.restore();
+    try{ ctx.letterSpacing = "0px"; }catch(e){}
+    return;
+  }
+  var flatIdx = 0, totalWords = group.length;
+  var activeIdx = Math.min(totalWords-1, Math.floor(cur.prog*totalWords));
   ctx.textAlign = "left";
-  var karaokeAt = st.anim === "karaoke" ? Math.floor(cur.prog * group.length) : -1;
-  group.forEach(function(word, wi){
-    var isKw = hasKw ? word.kw : (word === longest);
-    if(st.anim === "highlight" && isKw){
-      var ww = ctx.measureText(word.text).width;
-      ctx.fillStyle = kwColor;
+  lines.forEach(function(l, li){
+    var lw = lineWidth(l), x = (w-lw)/2, y = yStart + li*lineH;
+    if(st.anim === "sweep"){
+      var sw2 = lw * clamp(cur.prog*1.15,0,1);
+      ctx.save(); ctx.globalAlpha = alpha*0.32; ctx.fillStyle = kwColor;
       ctx.beginPath();
-      if(ctx.roundRect) ctx.roundRect(x-w*0.012, y-fontSize*0.62, ww+w*0.024, fontSize*1.24, 10);
-      else ctx.rect(x-w*0.012, y-fontSize*0.62, ww+w*0.024, fontSize*1.24);
-      ctx.fill();
+      if(ctx.roundRect) ctx.roundRect(x-w*0.012, y-fontSize*0.62, sw2+w*0.024, fontSize*1.24, 10);
+      else ctx.rect(x-w*0.012, y-fontSize*0.62, sw2+w*0.024, fontSize*1.24);
+      ctx.fill(); ctx.restore();
     }
-    ctx.strokeStyle = "rgba(0,0,0,.92)";
-    ctx.lineWidth = Math.max(2, fontSize*(st.stroke||.14));
-    if(!(st.anim === "highlight" && isKw)) ctx.strokeText(word.text, x, y);
-    var fill = "#ffffff";
-    if(st.anim === "highlight" && isKw) fill = "#0a0d13";
-    else if(st.anim === "karaoke") fill = wi <= karaokeAt ? kwColor : "#ffffff";
-    else if(isKw) fill = kwColor;
-    ctx.fillStyle = fill;
-    if(fill !== "#ffffff" && fill !== "#0a0d13"){
-      ctx.shadowColor = kwColor; ctx.shadowBlur = fontSize*(st.glow||0);
-    } else ctx.shadowBlur = 0;
-    ctx.fillText(word.text, x, y);
-    x += ctx.measureText(word.text).width + spaceW;
+    l.forEach(function(word){
+      var wi = flatIdx++;
+      var ww = ctx.measureText(word.text).width;
+      var dx = 0, dy = 0;
+      if(st.anim === "bounce") dy = -Math.abs(Math.sin(cur.prog*Math.PI*2 + wi*0.7)) * w*0.012;
+      if(st.anim === "shake" && word.kw){
+        dx = Math.sin(now/28 + wi*2)*fontSize*0.035;
+        dy = Math.cos(now/34 + wi)*fontSize*0.03;
+      }
+      var highlighted = (st.anim==="highlight" && (word.kw || wi===activeIdx));
+      if(highlighted){
+        ctx.fillStyle = kwColor;
+        ctx.beginPath();
+        if(ctx.roundRect) ctx.roundRect(x-w*0.012, y-fontSize*0.62, ww+w*0.024, fontSize*1.24, 10);
+        else ctx.rect(x-w*0.012, y-fontSize*0.62, ww+w*0.024, fontSize*1.24);
+        ctx.fill();
+      }
+      if(!highlighted && st.stroke > 0 && state.strokeScale > 0){
+        ctx.strokeStyle = "rgba(0,0,0,.92)";
+        ctx.lineWidth = Math.max(1.5, fontSize*st.stroke*state.strokeScale);
+        ctx.strokeText(word.text, x+dx, y+dy);
+      }
+      var fill = st.fill;
+      if(highlighted) fill = "#0a0d13";
+      else if(st.anim === "karaoke") fill = wi <= activeIdx ? kwColor : st.fill;
+      else if(word.kw) fill = kwColor;
+      if(st.grad && !highlighted && !(st.anim==="karaoke" && wi>activeIdx)){
+        var g = ctx.createLinearGradient(x, y-fontSize/2, x+ww, y+fontSize/2);
+        st.grad.forEach(function(c,ci){ g.addColorStop(ci/Math.max(1,st.grad.length-1), c); });
+        fill = g;
+      }
+      ctx.fillStyle = fill;
+      var glowing = highlighted ? false : (word.kw || st.anim==="glowpulse" || (st.anim==="karaoke" && wi===activeIdx));
+      ctx.shadowColor = kwColor;
+      ctx.shadowBlur = glowing ? fontSize*glowF : 0;
+      ctx.fillText(word.text, x+dx, y+dy);
+      x += ww + spaceW;
+    });
   });
   ctx.restore();
+  try{ ctx.letterSpacing = "0px"; }catch(e){}
 }
+function drawSafeZones(){
+  if(!state.safeZones || state.exporting) return;
+  var w = canvas.width, h = canvas.height;
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,209,102,.9)"; ctx.fillStyle = "rgba(255,209,102,.14)";
+  ctx.lineWidth = Math.max(2,w*0.004); ctx.setLineDash([10,8]);
+  ctx.font = "700 "+Math.round(w*0.032)+"px system-ui,sans-serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "top";
+  function zone(x,y,zw,zh,label){
+    ctx.fillRect(x,y,zw,zh); ctx.strokeRect(x,y,zw,zh);
+    ctx.fillStyle = "#ffd166"; ctx.fillText(label, x+8, y+6);
+    ctx.fillStyle = "rgba(255,209,102,.14)";
+  }
+  zone(0,0,w,h*0.12,"Top UI");
+  zone(0,h*0.80,w,h*0.20,"Bottom UI — captions upar rakhein");
+  zone(w*0.84,h*0.42,w*0.16,h*0.36,"Buttons");
+  ctx.restore();
+}
+
 function draw(){
   requestAnimationFrame(draw);
   var w = canvas.width, h = canvas.height;
@@ -824,15 +1379,21 @@ function draw(){
   else { cropW = vw; cropH = vw/target; }
   var clipDur = Math.max(0.1, state.end - state.start);
   var relT = clamp(video.currentTime - state.start, 0, clipDur);
-  var punch = ($("fxZoom").checked && !video.paused) ? 1 + 0.12*(relT/clipDur)
-            : ($("fxZoom").checked ? 1 + 0.12*(relT/clipDur) : 1);
+  var punchAmt = parseFloat($("punchRange").value)/100;
+  var punch = $("fxZoom").checked ? 1 + punchAmt*(relT/clipDur) : 1;
+  if($("fxLoop").checked && relT > clipDur-0.9) punch *= 1.05;
   var z = state.zoom * punch;
   cropW /= z; cropH /= z;
   var maxX = Math.max(0, vw - cropW), maxY = Math.max(0, vh - cropH);
   var sx = clamp(maxX/2 + (state.pan/50)*(maxX/2), 0, maxX);
   var sy = maxY/2;
   ctx.fillStyle = "#000"; ctx.fillRect(0,0,w,h);
-  ctx.drawImage(video, sx, sy, cropW, cropH, 0, 0, w, h);
+  var shX = 0, shY = 0;
+  if($("fxShake").checked && !video.paused && relT < 0.6){
+    var amp = w*0.009*(1-relT/0.6), tNow = performance.now();
+    shX = Math.sin(tNow/26)*amp; shY = Math.cos(tNow/31)*amp;
+  }
+  ctx.drawImage(video, sx, sy, cropW, cropH, shX, shY, w, h);
 
   if($("fxFlash").checked && !video.paused && relT < 0.3){
     ctx.fillStyle = "rgba(255,255,255," + ((1 - relT/0.3)*0.85).toFixed(3) + ")";
@@ -840,10 +1401,39 @@ function draw(){
   }
   drawHook(relT);
   drawCaptions(relT, clipDur);
+  if($("fxLoop").checked && relT > clipDur-0.9 && clipDur > 2){
+    ctx.save();
+    var lt = "↻ WATCH AGAIN", lfs = Math.round(w*0.045);
+    ctx.font = "900 "+lfs+"px system-ui,sans-serif";
+    var ltw = ctx.measureText(lt).width, lpad = w*0.035;
+    ctx.fillStyle = "rgba(5,7,11,.8)";
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect((w-ltw)/2-lpad, h*0.86, ltw+lpad*2, lfs*1.9, 999);
+    else ctx.rect((w-ltw)/2-lpad, h*0.86, ltw+lpad*2, lfs*1.9);
+    ctx.fill();
+    ctx.strokeStyle = "#c6f135"; ctx.lineWidth = Math.max(2,w*0.004); ctx.stroke();
+    ctx.fillStyle = "#c6f135"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(lt, w/2, h*0.86+lfs*0.95);
+    ctx.restore();
+  }
+  drawSafeZones();
   if($("fxBar").checked){
-    var bh = Math.max(6, h*0.008);
-    ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(0, h-bh, w, bh);
-    ctx.fillStyle = "#c6f135"; ctx.fillRect(0, h-bh, w*(relT/clipDur), bh);
+    var bh = Math.max(6, h*0.008), prog = clamp(relT/clipDur,0,1), barSt = $("barStyle").value;
+    if(barSt === "segments"){
+      var segN = 24, segW = w/segN;
+      for(var si=0; si<segN; si++){
+        ctx.fillStyle = si/segN < prog ? "#c6f135" : "rgba(255,255,255,.25)";
+        ctx.fillRect(si*segW+2, h-bh-2, segW-4, bh);
+      }
+    } else {
+      ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(0, h-bh, w, bh);
+      if(barSt === "gradient"){
+        var bg = ctx.createLinearGradient(0,0,w,0);
+        bg.addColorStop(0,"#7c5cff"); bg.addColorStop(1,"#c6f135");
+        ctx.fillStyle = bg;
+      } else ctx.fillStyle = "#c6f135";
+      ctx.fillRect(0, h-bh, w*prog, bh);
+    }
   }
   /* transport readouts */
   $("curTime").textContent = fmt(video.currentTime);
@@ -949,7 +1539,7 @@ video.addEventListener("loadedmetadata", function(){
     $(id).max = state.duration; $(id).disabled = false;
   });
   ["startNum","endNum","playBtn","playRangeBtn","muteBtn","exportBtn","loudBtn",
-   "bestClipsBtn","whisperBtn","loudnessBtn","thumbCurrentBtn","thumbBestBtn","thumbDownloadBtn"]
+   "bestClipsBtn","whisperBtn","loudnessBtn","thumbCurrentBtn","thumbBestBtn","thumbDownloadBtn","qualityBtn"]
     .forEach(function(id){ $(id).disabled = false; });
   $("durTime").textContent = fmt(state.duration);
   var mb = state.file ? (state.file.size/1048576).toFixed(1) : "?";
@@ -1038,6 +1628,7 @@ video.addEventListener("play", function(){
 });
 video.addEventListener("pause", function(){
   $("playBtn").textContent = "▶ Play";
+  video.playbackRate = 1;
   if(state.musicUrl) musicEl.pause();
 });
 $("muteBtn").addEventListener("click", function(){
@@ -1075,7 +1666,33 @@ $("capSize").addEventListener("input", function(){ state.capSize = parseFloat(th
 $("capThemes").addEventListener("click", function(e){
   var b = e.target.closest("button[data-color]"); if(!b) return;
   Array.prototype.forEach.call(this.children, function(c){ c.classList.remove("on"); });
-  b.classList.add("on"); state.capColor = b.dataset.color;
+  b.classList.add("on");
+  if(b.dataset.color){ state.capColor = b.dataset.color; state.capColorOverride = true; }
+  else state.capColorOverride = false;
+  scheduleAutosave();
+});
+function regroupCaptions(){
+  if(state.transcript.length && state.cues) rebuildCuesFromTranscript(); else parseCaptions();
+}
+$("maxWords").addEventListener("input", function(){
+  state.maxWords = parseInt(this.value,10); $("maxWordsVal").textContent = this.value;
+  regroupCaptions(); scheduleAutosave();
+});
+$("lineCount").addEventListener("input", function(){
+  state.lineCount = parseInt(this.value,10); $("lineCountVal").textContent = this.value;
+  regroupCaptions(); scheduleAutosave();
+});
+$("strokeRange").addEventListener("input", function(){
+  state.strokeScale = parseFloat(this.value); scheduleAutosave();
+});
+$("pillSel").addEventListener("change", function(){ state.pill = this.value; scheduleAutosave(); });
+$("autoKwChk").addEventListener("change", function(){ state.autoKw = this.checked; scheduleAutosave(); });
+$("emojiChk").addEventListener("change", function(){ state.emojiAuto = this.checked; scheduleAutosave(); });
+$("safeZoneChk").addEventListener("change", function(){ state.safeZones = this.checked; scheduleAutosave(); });
+$("applyHookStyle").addEventListener("change", function(){ state.applyHook = this.checked; scheduleAutosave(); });
+$("hookStyleSel").addEventListener("change", function(){ state.hookStyle = this.value; scheduleAutosave(); });
+$("punchRange").addEventListener("input", function(){
+  $("punchVal").textContent = this.value+"%"; scheduleAutosave();
 });
 
 /* ---------------- loudest moment helper ---------------- */
@@ -1429,6 +2046,7 @@ $("bestClipsBtn").addEventListener("click", function(){
     });
     state.candidates = picked;
     renderCandidates();
+    captureCandidateThumbs();
     msg.textContent = picked.length ?
       picked.length + " best clips mil gaye — kisi par tap karein, trim mein load ho jayega." +
       (state.transcript.length ? "" : " AI captions ke baad dobara scan karein, score aur smart hoga.") :
@@ -1440,18 +2058,68 @@ $("bestClipsBtn").addEventListener("click", function(){
     btn.disabled = false; bar.classList.remove("show");
   });
 });
+
+var candThumbToken = 0;
+function captureCandidateThumbs(){
+  if(!state.objectUrl || !state.candidates.length) return;
+  var token = ++candThumbToken;
+  var v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = state.objectUrl;
+  var idx = 0;
+  function next(){
+    if(token !== candThumbToken || idx >= state.candidates.length) return;
+    var c = state.candidates[idx++];
+    if(c.thumb){ next(); return; }
+    var done = false;
+    function grab(){
+      if(done) return; done = true;
+      v.removeEventListener("seeked", grab);
+      try{
+        var tc = document.createElement("canvas"); tc.width = 108; tc.height = 176;
+        var tx = tc.getContext("2d"), vw = v.videoWidth, vh = v.videoHeight;
+        if(vw && vh){
+          var cw = Math.min(vw, vh*108/176);
+          tx.drawImage(v, (vw-cw)/2, 0, cw, vh, 0, 0, 108, 176);
+          c.thumb = tc.toDataURL("image/jpeg", 0.72);
+          if(token === candThumbToken) renderCandidates();
+        }
+      }catch(e){}
+      next();
+    }
+    v.addEventListener("seeked", grab);
+    try{ v.currentTime = clamp(c.start + Math.min(1.5,(c.end-c.start)/3), 0, state.duration); }
+    catch(e){ grab(); return; }
+    setTimeout(grab, 1600);
+  }
+  v.addEventListener("loadedmetadata", next, { once:true });
+  v.addEventListener("error", function(){}, { once:true });
+}
 function renderCandidates(){
   var list = $("candList"); list.innerHTML = "";
-  state.candidates.forEach(function(c, i){
+  var sorted = state.candidates.slice();
+  if(state.candSort === "duration") sorted.sort(function(a,b){ return (a.end-a.start)-(b.end-b.start); });
+  else if(state.candSort === "start") sorted.sort(function(a,b){ return a.start-b.start; });
+  else sorted.sort(function(a,b){ return b.score-a.score; });
+  sorted.forEach(function(c, i){
     var b = document.createElement("button");
     b.type = "button"; b.className = "cand";
     var cls = c.score >= 65 ? "" : (c.score >= 45 ? " mid" : " low");
-    b.innerHTML = '<span class="score'+cls+'">'+c.score+'</span>' +
+    b.innerHTML = (c.thumb ? '<img class="cthumb" alt="" src="'+c.thumb+'">' : "") +
+      '<span class="score'+cls+'">'+c.score+'</span>' +
       '<span class="cmeta"><b>Clip '+(i+1)+' · '+fmt(c.start)+' → '+fmt(c.end)+
       ' ('+Math.round(c.end-c.start)+'s)</b>' +
       '<span class="reasons">'+escapeHtml(c.reasons.join(" · "))+'</span></span>';
     b.addEventListener("click", function(){
       state.start = c.start; state.end = c.end;
+      if(state.candSettings){
+        var cs = state.candSettings;
+        applyCapStyle(cs.capStyle);
+        $("fxZoom").checked = cs.fxZoom; $("fxFlash").checked = cs.fxFlash;
+        $("fxShake").checked = cs.fxShake; $("fxRamp").checked = cs.fxRamp;
+        $("fxLoop").checked = cs.fxLoop; $("fxBar").checked = cs.fxBar;
+        $("barStyle").value = cs.barStyle; $("punchRange").value = cs.punch;
+        $("punchVal").textContent = cs.punch+"%";
+      }
       syncRangeUI(); video.currentTime = c.start;
       Array.prototype.forEach.call(list.children,function(x){ x.classList.remove("on"); });
       b.classList.add("on");
@@ -1461,6 +2129,18 @@ function renderCandidates(){
     list.appendChild(b);
   });
 }
+$("candSort").addEventListener("change", function(){
+  state.candSort = this.value; renderCandidates(); scheduleAutosave();
+});
+$("candApplyAll").addEventListener("click", function(){
+  state.candSettings = {
+    capStyle: state.capStyle, fxZoom:$("fxZoom").checked, fxFlash:$("fxFlash").checked,
+    fxShake:$("fxShake").checked, fxRamp:$("fxRamp").checked, fxLoop:$("fxLoop").checked,
+    fxBar:$("fxBar").checked, barStyle:$("barStyle").value, punch:$("punchRange").value
+  };
+  $("scanMsg").textContent = "✔ Current style ("+capStyle().name+") aur effects sab candidate clips par lag gaye — jo clip select karein ge, yehi settings milein gi.";
+  scheduleAutosave();
+});
 
 /* ================= V2: silence removal ================= */
 var silenceTimer = null;
@@ -1556,6 +2236,12 @@ function playbackTick(){
   }
   if(video.paused || !state.duration) return;
   var t = video.currentTime;
+  var rampRate = 1;
+  if($("fxRamp").checked && state.end > state.start){
+    var rp = (t-state.start)/(state.end-state.start);
+    rampRate = rp < 0.2 ? 0.8 : rp > 0.8 ? 0.85 : 1.15;
+  }
+  if(Math.abs(video.playbackRate - rampRate) > 0.01) video.playbackRate = rampRate;
   if(state.removeSilences && state.segments && t >= state.start-0.05 && t < state.end){
     var segs = state.segments, inSeg = false, nextStart = null;
     for(var j=0;j<segs.length;j++){
@@ -1715,9 +2401,9 @@ function buildTranscript(words){
     return { start:s.start, end:s.end,
              text:s.words.map(function(w){ return w.text; }).join(" ").replace(/\s+([,.!?])/g,"$1") };
   });
-  var cues = [];
-  for(var i=0;i<words.length;i+=3){
-    var grp = words.slice(i,i+3);
+  var cues = [], chunk = chunkWords();
+  for(var i=0;i<words.length;i+=chunk){
+    var grp = words.slice(i,i+chunk);
     cues.push({ start:grp[0].start, end:grp[grp.length-1].end,
       words:grp.map(function(w){ return { text:w.text, kw:/\d/.test(w.text) }; }) });
   }
@@ -1732,8 +2418,9 @@ function rebuildCuesFromTranscript(){
   state.transcript.forEach(function(seg){
     var ws = seg.text.trim().split(/\s+/).filter(Boolean);
     var per = Math.max(0.1,(seg.end-seg.start))/Math.max(1,ws.length);
-    for(var i=0;i<ws.length;i+=3){
-      var grp = ws.slice(i,i+3);
+    var chunk = chunkWords();
+    for(var i=0;i<ws.length;i+=chunk){
+      var grp = ws.slice(i,i+chunk);
       cues.push({ start:seg.start+i*per, end:seg.start+(i+grp.length)*per,
         words:grp.map(function(w){ return { text:w, kw:/\d/.test(w) }; }) });
     }
@@ -1883,9 +2570,11 @@ function drawThumbnail(){
   var grad = x.createLinearGradient(0,H*0.45,0,H);
   grad.addColorStop(0,"rgba(0,0,0,0)"); grad.addColorStop(1,"rgba(0,0,0,.78)");
   x.fillStyle = grad; x.fillRect(0,0,W,H);
-  var text = ($("thumbText").value.trim() || $("hookText").value.trim() || "WAIT FOR IT!").toUpperCase();
-  var fontSize = Math.round(W*0.085);
-  function setF(){ x.font = "900 "+fontSize+"px system-ui, sans-serif"; }
+  var tst = state.thumbStyle === "same" ? capStyle() : styleById(state.thumbStyle);
+  var rawText = $("thumbText").value.trim() || $("hookText").value.trim() || "WAIT FOR IT!";
+  var text = tst.upper ? rawText.toUpperCase() : rawText;
+  var fontSize = Math.round(W*0.085*(tst.scale||1));
+  function setF(){ x.font = tst.weight+" "+fontSize+"px "+FONT_STACKS[tst.font]; }
   setF();
   var words = text.split(/\s+/), lines = [], line = "";
   words.forEach(function(w){
@@ -1901,14 +2590,54 @@ function drawThumbnail(){
   x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
   var lineH = fontSize*1.12;
   var y0 = H - H*0.07 - (lines.length-1)*lineH;
+  if(tst.box){
+    var bw2 = Math.max.apply(null, lines.map(function(l){ return x.measureText(l).width; }));
+    x.fillStyle = tst.box;
+    x.beginPath();
+    var bx2=(W-bw2)/2-W*0.03, by2=y0-fontSize*0.75, bh2=(lines.length-1)*lineH+fontSize*1.5;
+    if(x.roundRect) x.roundRect(bx2,by2,bw2+W*0.06,bh2,18); else x.rect(bx2,by2,bw2+W*0.06,bh2);
+    x.fill();
+  }
   lines.forEach(function(l,i){
-    x.strokeStyle = "rgba(0,0,0,.95)"; x.lineWidth = Math.max(6,fontSize*0.16);
-    x.strokeText(l, W/2, y0+i*lineH);
-    x.fillStyle = state.thumbColor;
-    x.shadowColor = state.thumbColor; x.shadowBlur = fontSize*0.25;
-    x.fillText(l, W/2, y0+i*lineH);
+    var ws2 = l.split(/\s+/), spaceW2 = x.measureText(" ").width;
+    var lw2 = ws2.reduce(function(a,w2){ return a+x.measureText(w2).width; },0)+spaceW2*(ws2.length-1);
+    var cx = (W-lw2)/2, cy = y0+i*lineH;
+    var longest2 = ws2.reduce(function(a,w2){ return w2.length>a.length?w2:a; },"");
+    x.textAlign = "left";
+    ws2.forEach(function(w2){
+      var isKw2 = w2===longest2 || /\d/.test(w2);
+      x.strokeStyle = "rgba(0,0,0,.95)";
+      x.lineWidth = Math.max(4,fontSize*(tst.stroke||.14));
+      x.strokeText(w2, cx, cy);
+      x.fillStyle = isKw2 ? state.thumbColor : tst.fill;
+      x.shadowColor = state.thumbColor; x.shadowBlur = fontSize*(tst.glow||.25);
+      x.fillText(w2, cx, cy);
+      cx += x.measureText(w2).width + spaceW2;
+    });
   });
+  if(state.thumbAnnot){
+    x.save();
+    x.strokeStyle = "#ff2b2b"; x.fillStyle = "#ff2b2b";
+    x.lineWidth = Math.max(6,W*0.008); x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 8;
+    x.beginPath(); x.arc(W*0.72, H*0.34, Math.min(W,H)*0.17, 0, Math.PI*2); x.stroke();
+    x.beginPath();
+    x.moveTo(W*0.16, H*0.14); x.quadraticCurveTo(W*0.42, H*0.08, W*0.60, H*0.24);
+    x.stroke();
+    var ang = Math.atan2(H*0.24-H*0.08, W*0.60-W*0.42), ah = Math.min(W,H)*0.07;
+    x.beginPath();
+    x.moveTo(W*0.60, H*0.24);
+    x.lineTo(W*0.60-ah*Math.cos(ang-0.45), H*0.24-ah*Math.sin(ang-0.45));
+    x.lineTo(W*0.60-ah*Math.cos(ang+0.45), H*0.24-ah*Math.sin(ang+0.45));
+    x.closePath(); x.fill();
+    x.restore();
+  }
 }
+$("thumbStyleSel").addEventListener("change", function(){
+  state.thumbStyle = this.value; drawThumbnail(); scheduleAutosave();
+});
+$("thumbAnnotChk").addEventListener("change", function(){
+  state.thumbAnnot = this.checked; drawThumbnail(); scheduleAutosave();
+});
 $("thumbText").addEventListener("input", drawThumbnail);
 $("hookText").addEventListener("input", function(){ drawThumbnail(); scheduleAutosave(); });
 $("thumbColors").addEventListener("click", function(e){
@@ -1977,36 +2706,48 @@ function topicText(){
 function transcriptExcerpt(){
   return state.transcript.map(function(s){ return s.text; }).join(" ").slice(0,3500);
 }
+
+var NICHE_IDEAS = {
+  gta:{ label:"GTA", hooks:["POV: GTA mein ye ho gaya…","GTA 6 mein ye dekh liya?","Police peeche, plan khatam…","Ye stunt dobara nahi hoga","GTA ka sab se crazy moment"],
+        titles:["GTA Ka Sab Se Crazy Moment 😱","Ye Stunt Impossible Tha!","Police Ne Pakad Liya? #gta"],
+        pinned:["GTA 6 mein ye hona chahiye ya nahi?","Aap ye stunt kar sakte ho? Sach batao 😅"] },
+  podcast:{ label:"Podcast", hooks:["Ye baat har kisi ko sunni chahiye","Podcast ka sab se gehra sach","2 minute mein zindagi badal jayegi","Ye line dil ko lag gayi","Koi ye nahi batata…"],
+        titles:["Ye Sach Koi Nahi Batata","Podcast Ki Sab Se Gehri Baat","2 Minute Jo Soch Badal Dein"],
+        pinned:["Is baat se agree karte ho? Kyun?","Apni zindagi mein ye kab seekha?"] },
+  news:{ label:"News", hooks:["Bari khabar aa gayi hai","Duniya mein ye ho raha hai","Aaj ki sab se bari update","Ye faisla sab badal dega","Khbar sun kar hairan reh jao ge"],
+        titles:["Bari Khabar: Ye Ho Gaya!","Duniya Ki Sab Se Bari Update","Aaj Ka Faisla Sab Badal Dega"],
+        pinned:["Is khabar par aap ki raaye kya hai?","Agli update kis mulk se chahiye?"] },
+  gaming:{ label:"Gaming", hooks:["Last second mein ye ho gaya","Boss ko aise haraya?","1 HP par jeet gaya!","Ye aim dekh kar shock lag gaya","Game ka sab se mushkil moment"],
+        titles:["1 HP Par Jeet! 😱","Boss Fight Ka Crazy Ending","Ye Aim Impossible Hai"],
+        pinned:["Aap ka best gaming moment konsa tha?","Agli game konsi khelun?"] },
+  motivation:{ label:"Motivation", hooks:["Haar manna option nahi hai","Subah utho, khud ko badlo","Ye sun kar rukna mushkil hai","Mehnat kabhi zaya nahi jati","Aaj se shuru karo, kal nahi"],
+        titles:["Haar Mannay Walon Ke Liye","Mehnat Kabhi Zaya Nahi Jati","Aaj Se Shuru Karo! 🔥"],
+        pinned:["Aap ka sab se bara goal kya hai?","Roz kitne baje uthte ho? Sach batao"] },
+  general:{ label:"Viral", hooks:["Wait for it…","Nobody expected this","Watch till the end","This changed everything","3 seconds mein sab badal gaya"],
+        titles:["Wait For It… 😱","Nobody Saw This Coming","Ending Shocked Me!"],
+        pinned:["Ending guess kar sakte thay?","1 se 10 tak kitne number doge?"] }
+};
 function localGenerate(type){
   var topic = topicText(), niche = $("nicheSel").value;
+  var ideas = NICHE_IDEAS[niche] || NICHE_IDEAS.general;
   var core = titleCase(topic.replace(/[.!?…]+$/,""));
-  if(type === "hooks") return [
-    "Wait for it… " + topic,
-    "Nobody expected this: " + topic,
-    "Why did this happen? " + topic,
-    "Watch till the end — " + topic,
-    "This changed everything: " + topic,
-    "3 seconds mein sab badal gaya…",
-    "You won't believe " + topic,
-    "Pehle ye dekho, phir comment karo!",
-    "The ending is the best part…",
-    "Galti se ye ho gaya? " + topic
-  ].map(function(s,i){ return (i+1)+". "+s; }).join("\n");
-  if(type === "titles") return [
+  if(type === "hooks") return ideas.hooks.concat([
+    "Wait for it… " + topic, "Why did this happen? " + topic,
+    "Watch till the end — " + topic, "You won't believe " + topic,
+    "Pehle ye dekho, phir comment karo!"
+  ]).slice(0,10).map(function(s,i){ return (i+1)+". "+s; }).join("\n");
+  if(type === "titles") return ideas.titles.concat([
     core+" 😱 #shorts", "Wait For It… "+core, core+" — Watch Till The End!",
     "You Won't Believe This: "+core, core+" 🔥", "Why "+core+"?",
-    core+" In 30 Seconds", "Nobody Saw This Coming: "+core,
-    core+" (Ending Shocked Me)", "3 Seconds That Changed Everything"
-  ].map(function(s,i){ return (i+1)+". "+s; }).join("\n");
+    core+" (Ending Shocked Me)"
+  ]).slice(0,10).map(function(s,i){ return (i+1)+". "+s; }).join("\n");
   if(type === "desc") return core + "\n\nWatch till the end and tell us in the comments what you think! 👇\n\n" +
     (NICHE_TAGS[niche] || NICHE_TAGS.general);
-  if(type === "pinned") return [
+  if(type === "pinned") return ideas.pinned.concat([
     "Aap ko ending kaisi lagi? Comment mein batao 👇",
     "1 se 10 tak is moment ko kitne number doge?",
-    "Aap ke saath kabhi aisa hua hai? Sach batao 😅",
-    "Agla clip kis topic par ho? Suggestion do!",
-    "Ending guess kar sakte thay? Haan ya nahi?"
-  ].map(function(s,i){ return (i+1)+". "+s; }).join("\n");
+    "Agla clip kis topic par ho? Suggestion do!"
+  ]).slice(0,5).map(function(s,i){ return (i+1)+". "+s; }).join("\n");
   if(type === "improve"){
     var src = $("capText").value.trim() ||
       state.transcript.map(function(s){ return s.text; }).join("\n");
@@ -2104,6 +2845,79 @@ $("clearKeyBtn").addEventListener("click", function(){
   $("keyMsg").textContent = "Key hata di gayi. Local generator phir bhi chalega.";
 });
 
+
+/* ================= quality gates ================= */
+function frameStats(){
+  var c = document.createElement("canvas"); c.width = 96; c.height = 54;
+  var x = c.getContext("2d");
+  x.drawImage(video, 0, 0, 96, 54);
+  var d = x.getImageData(0,0,96,54).data, gray = [], sum = 0, black = 0;
+  for(var i=0;i<d.length;i+=4){
+    var g = 0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+    gray.push(g); sum += g; if(g < 14) black++;
+  }
+  var sharp = 0, n = 0;
+  for(var yy=0; yy<54; yy++) for(var xx=1; xx<96; xx++){
+    sharp += Math.abs(gray[yy*96+xx]-gray[yy*96+xx-1]); n++;
+  }
+  return { bright: sum/gray.length, blackPct: black/gray.length*100, sharp: sharp/Math.max(1,n) };
+}
+$("qualityBtn").addEventListener("click", function(){
+  var btn = this, list = $("qualityList");
+  btn.disabled = true; btn.textContent = "Check ho raha hai…";
+  var rows = [];
+  function row(ok, title, detail){ rows.push({ok:ok,title:title,detail:detail}); }
+  var clipDur = Math.max(0, state.end-state.start);
+  row(clipDur>=7 && clipDur<=60, "Clip length "+clipDur.toFixed(1)+"s",
+      clipDur<7 ? "Bohat chhota hai — 15–30s aam tor par behtar chalta hai." :
+      clipDur>60 ? "60s se lamba Shorts mein nahi aayega." : "Shorts/Reels ke liye sahi range mein hai.");
+  row(video.videoWidth>=720, "Resolution "+video.videoWidth+"×"+video.videoHeight,
+      video.videoWidth>=720 ? "HD source — export saaf aayega." : "Source chhota hai, export thoda soft lag sakta hai.");
+  try{
+    var fs = frameStats();
+    row(fs.sharp>=4, "Sharpness / blur check",
+        fs.sharp>=4 ? "Frame saaf lag raha hai (detail score "+fs.sharp.toFixed(1)+")." :
+        "Frame dhundla lag raha hai (detail score "+fs.sharp.toFixed(1)+") — doosra frame ya behtar source try karein.");
+    row(fs.blackPct<70, "Black frame check",
+        fs.blackPct<70 ? "Frame mein roshni theek hai ("+Math.round(fs.blackPct)+"% dark)." :
+        "Frame zyada tar kala hai ("+Math.round(fs.blackPct)+"% dark) — clip ka start badal kar dekhein.");
+  }catch(e){
+    row(false, "Frame check", "Is browser mein frame parha nahi gaya — preview khud dekh lein.");
+  }
+  row(!!$("hookText").value.trim(), "Hook title",
+      $("hookText").value.trim() ? "Hook laga hai — pehle 2 seconds viewer ko rokein ge." :
+      "Hook khaali hai — pehle 2 seconds ke liye ek zor-daar line likhein.");
+  var coverage = 0, covDetail = "";
+  if(state.cues && state.cues.length){
+    var covered = 0;
+    state.cues.forEach(function(c){
+      covered += Math.max(0, Math.min(c.end,state.end)-Math.max(c.start,state.start));
+    });
+    coverage = clipDur ? covered/clipDur : 0;
+    covDetail = "AI captions clip ka "+Math.round(coverage*100)+"% hisa cover karte hain.";
+  } else if(state.groups.length){
+    coverage = 1; covDetail = state.groups.length+" caption groups poore clip par phailay hain.";
+  } else covDetail = "Captions nahi hain — zyada tar log bina awaaz dekhte hain, captions zaroor lagayein.";
+  row(coverage>=0.5, "Caption coverage", covDetail);
+  function render(){
+    list.innerHTML = rows.map(function(r){
+      return '<div class="qRow"><span class="qBadge '+(r.ok?"pass":"warn")+'">'+
+        (r.ok?"PASS":"WARN")+'</span><span><b>'+escapeHtml(r.title)+'</b><small>'+
+        escapeHtml(r.detail)+"</small></span></div>";
+    }).join("");
+    btn.disabled = false; btn.textContent = "✔ Run quality check";
+  }
+  var loudPromise = state.loudness ? Promise.resolve(state.loudness)
+    : measureLoudness().catch(function(){ return null; });
+  loudPromise.then(function(l){
+    if(l) row(Math.abs(l.approx+14)<=3, "Loudness "+l.approx.toFixed(1)+" LUFS",
+      Math.abs(l.approx+14)<=3 ? "YouTube level (−14 LUFS) ke qareeb hai." :
+      "Target −14 LUFS hai — Audio polish mein Normalize on kar dein.");
+    else row(false, "Loudness", "Awaaz measure nahi ho saki (bari file?) — preview sun kar check karein.");
+    render();
+  });
+});
+
 /* ================= V2: project save ================= */
 var autosaveTimer = null;
 function collectProject(){
@@ -2120,7 +2934,13 @@ function collectProject(){
     duck:$("duckChk").checked, musicVol:$("musicVol").value,
     sfxStart:$("sfxStart").value, sfxPayoff:$("sfxPayoff").value,
     niche:$("nicheSel").value, thumbText:$("thumbText").value,
-    thumbColor:state.thumbColor, transcript:state.transcript, cues:state.cues
+    thumbColor:state.thumbColor, transcript:state.transcript, cues:state.cues,
+    maxWords:state.maxWords, lineCount:state.lineCount, strokeScale:state.strokeScale,
+    pill:state.pill, emojiAuto:state.emojiAuto, autoKw:state.autoKw, safeZones:state.safeZones,
+    applyHook:state.applyHook, hookStyle:state.hookStyle, thumbStyle:state.thumbStyle,
+    thumbAnnot:state.thumbAnnot, capColorOverride:state.capColorOverride,
+    fxShake:$("fxShake").checked, fxRamp:$("fxRamp").checked, fxLoop:$("fxLoop").checked,
+    barStyle:$("barStyle").value, punch:$("punchRange").value, candSort:state.candSort
   };
 }
 function scheduleAutosave(){
@@ -2150,7 +2970,29 @@ function applyProject(p){
   state.capPos = p.capPos||"center"; syncSeg("capPos","data-pos",state.capPos);
   state.capSize = p.capSize||1; $("capSize").value = state.capSize;
   state.capColor = p.capColor||"#ffe600"; syncSeg("capThemes","data-color",state.capColor);
-  state.capStyle = p.capStyle||"beast"; buildStyleGrid();
+  state.capStyle = styleById(p.capStyle||"mrbeast-glow").id;
+  state.maxWords = p.maxWords||capStyle().mw||3;
+  $("maxWords").value = state.maxWords; $("maxWordsVal").textContent = state.maxWords;
+  state.lineCount = p.lineCount||1;
+  $("lineCount").value = state.lineCount; $("lineCountVal").textContent = state.lineCount;
+  state.strokeScale = (typeof p.strokeScale==="number") ? p.strokeScale : 1;
+  $("strokeRange").value = state.strokeScale;
+  state.pill = p.pill||"style"; $("pillSel").value = state.pill;
+  state.emojiAuto = !!p.emojiAuto; $("emojiChk").checked = state.emojiAuto;
+  state.autoKw = p.autoKw !== false; $("autoKwChk").checked = state.autoKw;
+  state.safeZones = !!p.safeZones; $("safeZoneChk").checked = state.safeZones;
+  state.applyHook = !!p.applyHook; $("applyHookStyle").checked = state.applyHook;
+  state.hookStyle = p.hookStyle||"same"; $("hookStyleSel").value = state.hookStyle;
+  state.thumbStyle = p.thumbStyle||"same"; $("thumbStyleSel").value = state.thumbStyle;
+  state.thumbAnnot = !!p.thumbAnnot; $("thumbAnnotChk").checked = state.thumbAnnot;
+  state.capColorOverride = !!p.capColorOverride;
+  if(!state.capColorOverride) syncSeg("capThemes","data-color","");
+  $("fxShake").checked = !!p.fxShake; $("fxRamp").checked = !!p.fxRamp;
+  $("fxLoop").checked = !!p.fxLoop;
+  if(p.barStyle) $("barStyle").value = p.barStyle;
+  if(p.punch){ $("punchRange").value = p.punch; $("punchVal").textContent = p.punch+"%"; }
+  if(p.candSort){ state.candSort = p.candSort; $("candSort").value = p.candSort; }
+  renderStyleGallery(); updateStyleInfo();
   $("fxZoom").checked = p.fxZoom !== false;
   $("fxFlash").checked = !!p.fxFlash;
   $("fxBar").checked = p.fxBar !== false;
@@ -2204,7 +3046,7 @@ document.addEventListener("change", function(e){
 });
 
 /* ================= V2 init ================= */
-buildStyleGrid();
+initStyleLibrary();
 try{
   var savedProject = localStorage.getItem("clipzylo_project");
   if(savedProject) applyProject(JSON.parse(savedProject));
@@ -2259,7 +3101,7 @@ $("titleBtn").addEventListener("click", function(){
     .filter(function(w){ return w.length > 3; });
   var seen = {}, tags = [];
   words.forEach(function(w){ if(!seen[w] && tags.length < 5){ seen[w]=1; tags.push("#"+w); } });
-  tags = tags.concat(["#shorts","#viral","#clipzylo"]);
+  tags = tags.concat((NICHE_TAGS[$("nicheSel").value]||NICHE_TAGS.general).split(" "));
   $("descText").value = core + "\n\nWatch till the end and tell us in the comments what you think! 👇\n\n" + tags.join(" ");
   $("descBox").style.display = "block";
 });
