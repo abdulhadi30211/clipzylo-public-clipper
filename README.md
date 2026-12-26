@@ -32,3 +32,17 @@ Open `index.html` in a browser, or host this folder on any static host
 with no external requests, so hosting it costs nothing.
 
 Made for the ClipZylo community.
+
+## V2 Phase 1 (2026-12-26)
+
+- AI auto-captions with Whisper running in your browser (Tiny/Base,
+  English/Urdu/Hindi, word-timed, SRT/VTT download)
+- AI best-clips finder with 0-100 virality score and reasons
+- Silence removal respected by preview and export
+- 12 caption style presets, thumbnail maker (720p + vertical PNG)
+- AI assistant: local hook/title generators, optional your own free
+  Gemini API key (stored only in your browser)
+- Audio polish: loudness normalize, music ducking, built-in SFX
+- Project autosave + JSON export/import
+
+Phase 2 planned: face-tracking crop, background blur/replace, AI voiceover.
