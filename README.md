@@ -79,3 +79,11 @@ Face-tracking auto-reframe, background blur/replace/remove, Kokoro AI
 voiceover, audio denoise + EQ + voice effects, 18 filters/LUTs with color
 sliders, one-tap template packs (Viral, Podcast, Urdu News, Gaming,
 Motivation, Lecture), face-safe captions. Models download lazily on tap.
+
+## Phase 3 (2026-12-26)
+
+Autopilot "Make Best Clip" applies the best recommended settings itself
+(STOP/undo/edit anytime), Batch Factory with ZIP, Fast MP4 export
+(WebCodecs with fallback), Faceless + Audiogram modes, Teleprompter,
+36 hook formulas, Hook Analyzer with auto-fixes, local translation,
+English/Roman Urdu UI.
