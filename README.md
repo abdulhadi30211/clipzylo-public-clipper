@@ -87,3 +87,10 @@ Autopilot "Make Best Clip" applies the best recommended settings itself
 (WebCodecs with fallback), Faceless + Audiogram modes, Teleprompter,
 36 hook formulas, Hook Analyzer with auto-fixes, local translation,
 English/Roman Urdu UI.
+
+## Phase 4 (2026-12-26)
+
+Sticky nav + Ctrl+K feature search, collapsible sections, first-run tour,
+sample demo video, toasts/error recovery, drag-drop anywhere, paste video,
+accessibility + performance upgrades, PWA install/offline
+(manifest.webmanifest + sw.js + icon.svg), og-image.png, llms.txt.

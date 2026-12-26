@@ -1,0 +1,4 @@
+# ClipZylo — Free AI Video Clipper
+> Free browser-based AI clipper: turn long videos into viral Shorts/Reels/TikTok with Whisper auto captions (English, Urdu, Hindi), 180 caption styles, virality score, face tracking, background blur, AI voiceover, batch export. No sign-up, no watermark, video never leaves the device.
+Live: https://abdulhadi30211.github.io/clipzylo-public-clipper/
+Repo: https://github.com/abdulhadi30211/clipzylo-public-clipper

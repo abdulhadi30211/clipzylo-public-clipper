@@ -1,0 +1,13 @@
+{
+  "name": "ClipZylo — Free AI Video Clipper",
+  "short_name": "ClipZylo",
+  "description": "Free AI video clipper: auto captions, 180 caption styles, virality score, no watermark, no sign-up.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0f1a",
+  "theme_color": "#7c3aed",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
