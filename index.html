@@ -872,7 +872,7 @@
 <video id="src" class="srVideo" playsinline preload="auto"></video>
 <div class="wrap">
   <nav class="p4bar" aria-label="Quick actions">
-    <span class="p4brand"><span class="mark">▶</span>ClipZylo <span class="verPill" title="ClipZylo version">v4.7 · Review Fix</span></span>
+    <span class="p4brand"><span class="mark">▶</span>ClipZylo <span class="verPill" title="ClipZylo version">v4.8 · Demo Polish</span></span>
     <ol class="p4steps" id="p4Steps" aria-label="Progress">
       <li data-step="1" class="active"><i>1</i><span>Add video</span></li><li class="sep" aria-hidden="true"></li>
       <li data-step="2"><i>2</i><span>Edit / Autopilot</span></li><li class="sep" aria-hidden="true"></li>
@@ -2153,6 +2153,7 @@
   <section class="card p4static changelog" aria-label="Changelog">
     <h2><span class="step">🆕</span> Changelog — kya naya hai</h2>
     <ul>
+      <li><b>v4.8 — Demo Polish:</b> sample demo ko khud user ban kar test karke fix — export size estimate ab asal engine/bitrate se ceiling batata hai (jhoota ±20% khatam, Fast MP4 unavailable ho to naam bhi nahi aata, pichle export se calibrate hota hai); English/Roman Urdu dono mode mein toasts, checklist aur recent plans usi language mein (duplicate “banayein banayein” khatam); choti video par capped score saaf “capped” likha aata hai, sub-scores asal signals rehte hain aur virality vs hook score ka farq samjhaya gaya hai; prefilled caption “Demo caption (not AI)” labelled hai, style tiles aap ke asal caption text par chalte hain aur sirf hover/selected animate hota hai; sample video ke andar ke bare alfaaz hata diye (hook/caption se takrate thay) aur rang gehre kar diye taake export washed-out na lage; caption self-test expected vs heard + similarity % + asal stage times dikhata hai, garbled transcript par PASS nahi kehta, aur model cached hai ya nahi pehle bata deta hai. Saare features wahi, sab free aur on-device.</li>
       <li><b>v4.7 — Review Fix:</b> khud user ban kar deep review ke baad fix — (1) <b>AI captions:</b> “cross attentions” timestamp error par khud segment timestamps, phir bina-timestamp estimated timing par retry; Autopilot ab captions ka jhoota dawa nahi karta, demo caption text saaf labelled hai aur edit kiye baghair export mein nahi jata. (2) <b>Clips:</b> sample/short video par bhi kam az kam 3 alag clips guaranteed (5–10 lambi par), choti clip ka score capped (95 kabhi nahi), 15s se choti video par warning. (3) <b>Language:</b> English mode mein poora interface English, Roman Urdu mode mein Roman Urdu — default English. (4) Saaf interface: step numbering theek, version badge ek dafa, Export video se pehle disabled, desktop par preview + clips side by side, sahi estimates, Fast MP4 availability pehle check, toasts khud band, ek hi error card, gallery autoplay max 4, Whisper Tiny default, exported video ka pehla frame black nahi, batch thumbnails baray, safe-zone labels preview-only. Saare features wahi, sab free aur on-device. Copy-protection halki aur imaandaar hai: copyright notice, tool UI par right-click/selection band (inputs aur SEO text par nahi) — lekin client-side code browser mein hamesha dekha ja sakta hai, ye lock nahi, sirf respect ki request hai; site copy karne ke bajaye link share karein.</li>
       <li><b>v4.6 — Clip Frames:</b> do maslay fix — (1) <b>clips ab hamesha more than one milte hain:</b> candidate finder duration ke hisaab se <b>5–10 alag best clips</b> deta hai (non-overlapping, varied moments, score ke saath); bohot choti video par jitne alag clips honestly ban sakte hain utne, wajah saaf likhi hui. Autopilot best khud chunta hai lekin list mein saare clips rehte hain, batch factory saare export karta hai. (2) <b>har clip card par asal first frame:</b> video ko clip ke start par seek karke canvas se frame capture hota hai (9:16 crop), lazy progress ke saath, cache ke saath — clip ki jagah “9:16” likha hua placeholder ab kabhi nahi aayega; frame na mil sakay to gradient + start time dikhega. Preview wala khaali frame bhi ab ratio text ki jagah play mark dikhata hai. Card par thumbnail, score, time range, duration aur hook line — tap karte hi clip load, selected ring ke saath. Interface waisa hi simple, saare features wahi, sab free aur on-device.</li>
       <li><b>v4.5 — Caption Fix:</b> captions extract na honay wala masla fix — Whisper pipeline ab robust aur self-diagnosing hai. Audio do tareeqon se nikalta hai (direct decode, na ho to segment capture), khaamosh/halki awaaz pehle hi pakri jati hai aur halki awaaz khud boost + loudness normalize hoti hai, shuru/aakhir ki khaamoshi trim hoti hai (timing asal rehti hai). Model download ka % + MB progress, cache status (download hoga ya cache se chalega), WebGPU na chale to WASM khud, Base fail ho ya device weak ho to Tiny khud. Language Auto default hai — transcript khaali/garbage aaye to alternate language setting se ek dafa khud dobara try karke batata hai. Lambi range chunked chalti hai, partial captions live aate hain, STOP par partial mehfooz + Resume. Kuch bhi rukay to laal error card exact stage (audio/model/transcribe), asaan wajah, fix aur ek-tap Retry + Manual/SRT buttons deta hai — khaali result chup chaap kabhi nahi. Naya <b>🧪 Caption self-test</b> button sample awaaz se poori pipeline (audio → model → transcribe) check karke pass/fail stage batata hai, bina file ke. Interface waisa hi simple, saare features wahi, sab free aur on-device.</li>
@@ -2273,6 +2274,7 @@ var ASPECTS = { "9:16":[720,1280], "4:5":[720,900], "1:1":[720,720], "16:9":[128
 
 function fmt(t){
   if(!isFinite(t) || t < 0) t = 0;
+  t = Math.round(t * 10) / 10;
   var m = Math.floor(t/60), s = t - m*60;
   return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1);
 }
@@ -3175,13 +3177,22 @@ function drawSafeZones(){
   ctx.font = "700 "+Math.round(w*0.032)+"px system-ui,sans-serif";
   ctx.textAlign = "left"; ctx.textBaseline = "top";
   function zone(x,y,zw,zh,label){
-    ctx.fillRect(x,y,zw,zh); ctx.strokeRect(x,y,zw,zh);
-    ctx.fillStyle = "#ffd166"; ctx.fillText(label, x+8, y+6);
+    var ix = x + 6, iy = y + 6, iw = zw - 12, ih = zh - 12;
+    ctx.fillRect(ix,iy,iw,ih); ctx.strokeRect(ix,iy,iw,ih);
+    var tw = ctx.measureText(label).width, pad = 8;
+    var lx = Math.min(ix + 8, Math.max(8, w - tw - pad*2 - 8));
+    var ly = iy + 8;
+    ctx.fillStyle = "rgba(5,7,11,.82)";
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(lx, ly, tw + pad*2, Math.round(w*0.032) + pad*1.4, 8);
+    else ctx.rect(lx, ly, tw + pad*2, Math.round(w*0.032) + pad*1.4);
+    ctx.fill();
+    ctx.fillStyle = "#ffd166"; ctx.fillText(label, lx + pad, ly + pad*0.7);
     ctx.fillStyle = "rgba(255,209,102,.14)";
   }
-  zone(0,0,w,h*0.12,"Top UI (preview only)");
-  zone(0,h*0.80,w,h*0.20,"Bottom UI (preview only) — captions upar rakhein");
-  zone(w*0.84,h*0.42,w*0.16,h*0.36,"Buttons (preview only)");
+  zone(0,0,w,h*0.12,cz47T("Top UI · preview only","Top UI · sirf preview"));
+  zone(0,h*0.80,w,h*0.20,cz47T("Bottom UI · keep captions above","Bottom UI · captions upar rakhein"));
+  zone(w*0.84,h*0.42,w*0.16,h*0.36,cz47T("Buttons","Buttons"));
   ctx.restore();
 }
 
@@ -3861,10 +3872,12 @@ function findBestClips(onProgress){
       var len = c.end - c.start;
       var cap = Math.min(durCap, len < 5 ? 60 : len < 10 ? 75 : len < 15 ? 85 : 95);
       if(!state.transcript.length) cap = Math.min(cap, 88);
+      c.rawScore = c.score; c.cap = cap; c.capped = c.score > cap;
       c.score = Math.min(c.score, cap);
-      if(c.sub) Object.keys(c.sub).forEach(function(k){ c.sub[k] = Math.min(c.sub[k], cap); });
+      /* v4.8: sub-scores raw signals rehte hain (sab 55 nahi bante) —
+         sirf virality score duration ki wajah se capped hota hai */
     });
-    picked.sort(function(x,y){ return y.score-x.score; });
+    picked.sort(function(x,y){ return (y.score-x.score) || ((y.rawScore||y.score)-(x.rawScore||x.score)); });
     picked.forEach(function(c){
       var snapped = snapToSentence(c.start, c.end);
       c.start = clamp(snapped[0], 0, Math.max(0,dur-1));
@@ -3878,7 +3891,7 @@ function findBestClips(onProgress){
       });
     });
     state.candNote = (picked.length < target ?
-      "Video sirf " + Math.round(dur) + "s ki hai, is liye " + picked.length +
+      "Video sirf " + dur.toFixed(1) + "s ki hai, is liye " + picked.length +
       " alag strong clip(s) hi honestly ban sakay — lambi video par 5–10 milte hain." : "") +
       (dur < 15 ? " ⚠ Video 15s se choti hai — scores isi liye capped hain; 15–30s+ video par behtar clips aur score milte hain." : "");
     state.candidates = picked;
@@ -4065,15 +4078,19 @@ function renderCandidates(){
     var b = document.createElement("button");
     b.type = "button"; b.className = "cand" + (state.candSelKey === candKey(c) ? " on" : "");
     b.setAttribute("data-candkey", candKey(c));
-    b.setAttribute("aria-label", "Clip " + (i+1) + ", " + fmt(c.start) + " se " + fmt(c.end) +
-      ", score " + c.score);
+    b.setAttribute("aria-label", "Clip " + (i+1) + ", " + fmt(c.start) + " to " + fmt(c.end) +
+      ", virality score " + c.score + (c.capped ? " (capped for short video)" : ""));
     var cls = c.score >= 65 ? "" : (c.score >= 45 ? " mid" : " low");
     b.innerHTML = candThumbHtml(c) +
-      '<span class="score'+cls+'">'+c.score+'</span>' +
+      '<span class="score'+cls+(c.capped?' capped':'')+'">'+c.score+(c.capped?'<small style="display:block;font-size:9px;letter-spacing:.4px">CAPPED</small>':'')+'</span>' +
       '<span class="cmeta"><b>Clip '+(i+1)+' · '+fmt(c.start)+' → '+fmt(c.end)+
-      ' ('+Math.round(c.end-c.start)+'s)</b>' +
+      ' ('+(c.end-c.start).toFixed(1)+'s)</b>' +
       '<span class="chook">'+escapeHtml(candHookLine(c))+'</span>' +
-      '<span class="reasons">'+escapeHtml((c.reasons||[]).join(" · "))+'</span>'+subHtml(c)+'</span>';
+      '<span class="reasons">'+escapeHtml((c.reasons||[]).join(" · "))+'</span>'+
+      (c.capped ? '<span class="capNote">'+escapeHtml(cz47T(
+        "Virality capped at " + c.cap + " — video/clip is short. Sub-scores below are the raw signals, so Hook can be higher; capped ties are not a real ranking.",
+        "Virality " + c.cap + " par capped hai — video/clip chota hai. Neeche sub-scores asal signals hain, is liye Hook zyada ho sakta hai; capped tie asal ranking nahi hai."))+'</span>' : '')+
+      subHtml(c)+'</span>';
     b.addEventListener("click", function(){
       state.start = c.start; state.end = c.end;
       state.candSelKey = candKey(c);
@@ -9899,7 +9916,7 @@ async function p3Autopilot(){
       state.candSelKey = candKey(best); renderCandidates();
       syncRangeUI(); video.currentTime = best.start;
       apSetStep("clip", "done", fmt(best.start) + " → " + fmt(best.end) + " (" +
-        Math.round(best.end-best.start) + "s), virality score " + best.score + " — " +
+        (best.end-best.start).toFixed(1) + "s), virality score " + best.score + " — " +
         best.reasons.join(", ") + ".");
       applied.push("Clip: " + fmt(best.start) + " → " + fmt(best.end) + " (score " + best.score + ")");
     } else {
@@ -10202,7 +10219,8 @@ async function p3AnalyzeHook(){
   box.innerHTML = '<div class="hookScore"><span class="score' + cls + '">' + score + '</span>' +
     '<div><b>Hook score: ' + score + '/100</b><div class="hint">' + verdict +
     (ratio !== null ? " Opening energy ratio: " + ratio.toFixed(2) + "×." : "") +
-    " Score signals par based estimate hai, guarantee nahi.</div></div></div>";
+    " " + cz47T("Hook score judges only the first ~2 seconds; the virality score on clip cards judges the whole clip (and is capped on short videos) — they can differ. Both are signal estimates, not guarantees.",
+                "Hook score sirf pehle ~2 second dekhta hai; clip cards ka virality score poora clip dekhta hai (choti video par capped hota hai) — dono alag ho sakte hain. Dono signals par based estimate hain, guarantee nahi.") + "</div></div></div>";
   if(!warnings.length){
     box.innerHTML += '<p class="msg ok">✔ Koi bari kamzori nahi mili — clip export karein.</p>';
   }
@@ -11522,7 +11540,7 @@ function p4SampleDemo(){
     try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; }
   })[0] || "";
   var rec;
-  try{ rec = new MediaRecorder(stream, mime ? {mimeType:mime} : undefined); }
+  try{ rec = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:6000000} : {videoBitsPerSecond:6000000}); }
   catch(e){
     p4SampleBusy = false; btn.disabled = false; btn.textContent = oldLabel;
     p4Toast("Sample demo record nahi ho saka: " + e.message, "err",
@@ -11531,25 +11549,32 @@ function p4SampleDemo(){
   }
   var chunks = [];
   rec.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
-  var lines = ["CLIPZYLO SAMPLE","THIS IS A TEST CLIP","AUTOPILOT TRY KAREIN","CAPTIONS LAGAYEIN","PHIR EXPORT KAREIN"];
+  /* v4.8: koi baked bare alfaaz nahi — hook (upar) aur captions (center/neeche)
+     ke liye poori jagah khaali, sirf chhota corner label + timecode */
   var t0 = performance.now();
   function frame(now){
     var t = (now - t0) / 1000, p = Math.min(1, t / (DUR/1000));
     btn.textContent = "🎬 Sample ban raha hai… " + Math.round(p*100) + "%";
     var hue = (t * 55) % 360;
     var grad = g.createLinearGradient(0, 0, W, H);
-    grad.addColorStop(0, "hsl(" + hue + ",85%,32%)");
-    grad.addColorStop(1, "hsl(" + ((hue+130)%360) + ",85%,16%)");
+    grad.addColorStop(0, "hsl(" + hue + ",92%,27%)");
+    grad.addColorStop(1, "hsl(" + ((hue+130)%360) + ",92%,12%)");
     g.fillStyle = grad; g.fillRect(0, 0, W, H);
-    g.fillStyle = "rgba(255,255,255,.16)";
-    g.beginPath(); g.arc(W/2 + Math.sin(t*2.2)*130, 300 + Math.cos(t*1.7)*90, 120, 0, 7); g.fill();
-    g.textAlign = "center";
-    g.fillStyle = "#ffffff"; g.font = "900 54px system-ui,sans-serif";
-    var line = lines[Math.min(lines.length-1, Math.floor(t))];
-    var words = line.split(" "), y = 500;
-    words.forEach(function(w){ g.fillText(w, W/2, y); y += 66; });
-    g.font = "700 30px system-ui,sans-serif"; g.fillStyle = "#c6f135";
-    g.fillText("▶ " + t.toFixed(1) + "s", W/2, 880);
+    g.fillStyle = "rgba(255,255,255,.20)";
+    g.beginPath(); g.arc(W/2 + Math.sin(t*2.2)*130, 430 + Math.cos(t*1.7)*110, 130, 0, 7); g.fill();
+    g.fillStyle = "hsl(" + ((hue+180)%360) + ",95%,55%)";
+    g.beginPath(); g.arc(W/2 + Math.cos(t*1.9)*150, 560 + Math.sin(t*2.6)*90, 62, 0, 7); g.fill();
+    for(var bi = 0; bi < 5; bi++){
+      var bh = 40 + Math.abs(Math.sin(t*3 + bi*1.1)) * 120;
+      g.fillStyle = "hsla(" + ((hue + bi*36)%360) + ",95%,58%,.85)";
+      g.fillRect(90 + bi*72, 760 - bh, 44, bh);
+    }
+    g.textAlign = "left";
+    g.font = "800 22px system-ui,sans-serif"; g.fillStyle = "rgba(255,255,255,.92)";
+    g.fillText("SAMPLE", 24, 40);
+    g.textAlign = "right";
+    g.font = "700 26px system-ui,sans-serif"; g.fillStyle = "#c6f135";
+    g.fillText("▶ " + t.toFixed(1) + "s", W - 24, H - 28);
     if(p >= 1){ clearInterval(drawTimer); try{ rec.stop(); }catch(e){} }
   }
   rec.onstop = function(){
@@ -13034,7 +13059,7 @@ lfInit();
    Rule wahi hai: tool khud best tareeqa dhoondh kar laga deta hai, poochta nahi —
    direct/Drive/Dropbox link seedha load, platform link par imaandaar guide,
    bari file par khud rok kar best mashwara, user phir bhi override kar sakta hai. */
-var LK_VERSION = "v4.7 · Review Fix";
+var LK_VERSION = "v4.8 · Demo Polish";
 var lkAbort = null, lkBusy = false, lkForceLarge = false;
 var LK_GUIDES = {
   youtube: [
@@ -14713,7 +14738,7 @@ window.ClipZyloYouTube = { version:LK_VERSION, show:ytShowPanel,
   if(studio && !studio.querySelector("section.card")) studio.remove();
   var heroRow = document.querySelector(".p4heroRow");
   if(heroRow) heroRow.remove();
-  window.ClipZyloSimple = {selectTab:selectTab, version:"v4.7"};
+  window.ClipZyloSimple = {selectTab:selectTab, version:"v4.8"};
 })();
 
 /* ================= v4.7 · Review Fix =================
@@ -15577,7 +15602,7 @@ function cz47ApplyLang(lang){
       acceptNode:function(n){
         var p = n.parentElement;
         if(!p || /SCRIPT|STYLE|TEXTAREA/.test(p.tagName)) return NodeFilter.FILTER_REJECT;
-        if(p.closest && p.closest("#transcriptBox,.sname,.chook,.seo,script,style")) return NodeFilter.FILTER_REJECT;
+        if(p.closest && p.closest("#transcriptBox,.sname,.chook,.seo,.changelog,footer,script,style")) return NodeFilter.FILTER_REJECT;
         return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
       }});
     var nodes = [], n;
@@ -15621,8 +15646,8 @@ function cz47DemoNote(){
   if(state.demoCaption && !state.transcript.length){
     note.style.display = "";
     note.textContent = cz47T(
-      "Demo caption text (preview only) — this is NOT your transcript. It will not be exported unless you edit it. Use AI Auto Captions or type your own captions.",
-      "Demo caption text (sirf preview) — ye aap ka transcript NAHI hai. Edit kiye baghair export mein nahi jayega. AI Auto Captions dabayein ya khud captions likhein.");
+      "Demo caption (not AI) — preview only, this is NOT your transcript. It will not be exported unless you edit it. Use AI Auto Captions or type your own captions.",
+      "Demo caption (AI nahi hai) — sirf preview, ye aap ka transcript NAHI hai. Edit kiye baghair export mein nahi jayega. AI Auto Captions dabayein ya khud captions likhein.");
   } else note.style.display = "none";
 }
 /* exclude unedited demo text from every export path */
@@ -15866,8 +15891,835 @@ if(typeof cz45ShowError === "function"){
     if(blocked && !editable(e.target)){ e.preventDefault(); polite(); }
   });
 })();
-window.ClipZyloReviewFix = { version:"v4.7", applyLang:cz47ApplyLang,
+window.ClipZyloReviewFix = { version:"v4.8", applyLang:cz47ApplyLang,
   lang:function(){ return cz47Lang; } };
+
+
+/* ================= v4.8 · Demo Polish =================
+   Demo-as-user test fixes: honest export estimate (real engine/bitrate,
+   ceiling not ±20%), dynamic-string i18n both ways, capped-score honesty,
+   demo-caption labelling, calmer style tiles using your caption text,
+   self-test expected-vs-heard report. Interface + features unchanged. */
+function cz48T(en, ur){ return cz47Lang === "ur" ? ur : en; }
+
+/* ---------- dynamic i18n: bidirectional literal pairs [Roman Urdu, English] ---------- */
+var CZ48_PAIRS = [
+["✕ Band karein","✕ Close"],
+["🎬 Video choose karein","🎬 Choose video"],["↻ Dobara try karein","↻ Try again"],
+["🎬 File choose karein","🎬 Choose file"],["🎬 Sample demo","🎬 Try sample demo"],
+["Sample demo load ho gaya! Ab Autopilot dabayein aur dekhein tool khud best clip banata hai.",
+ "Sample demo loaded! Tap Autopilot and watch the tool make the best clip itself."],
+["Is browser mein sample demo nahi ban sakta (MediaRecorder support nahi). Apni video choose karke try karein.",
+ "The sample demo cannot be created in this browser (no MediaRecorder support). Choose your own video instead."],
+["Sample demo record nahi ho saka: ","Sample demo could not be recorded: "],
+["Sample demo khaali ban gaya — dobara try karein ya apni video choose karein.",
+ "The sample demo came out empty — try again or choose your own video."],
+["🔍 Awaaz aur scene analyze","🔍 Analyze audio and scenes"],
+["🔥 Best candidate clip select","🔥 Select best candidate clip"],
+["🎨 Niche ke hisaab se best caption style","🎨 Best caption style for your niche"],
+["🪝 Hook title generate","🪝 Generate hook title"],
+["✂️ Silence + filler removal on","✂️ Silence + filler removal on"],
+["🎯 Face-safe captions + safe zone","🎯 Face-safe captions + safe zone"],
+["🖼️ Thumbnail ka best frame","🖼️ Best thumbnail frame"],
+["📦 Title, description, hashtags, pinned comment","📦 Title, description, hashtags, pinned comment"],
+["Awaaz ki energy aur scene changes scan ho rahe hain…","Scanning audio energy and scene changes…"],
+["candidate clips pehle se scan hain — wohi use kar raha hoon.","candidate clips already scanned — reusing them."],
+["Scan ho raha hai…","Scanning…"],
+["Sab se zyada score wala hisa chun raha hoon…","Picking the highest-scoring part…"],
+["Strong candidate nahi mila — current clip range hi rakha hai. Trim khud badal sakte hain.",
+ "No strong candidate found — keeping the current clip range. You can trim it yourself."],
+["Niche dekh kar trending style laga raha hoon…","Applying a trending style for your niche…"],
+["caption style (captions abhi nahi — AI Auto Captions se banenge)",
+ "caption style (no captions yet — create them with AI Auto Captions)"],
+["Transcript/niche se hook bana raha hoon…","Building a hook from the transcript/niche…"],
+["pasand na aaye to Hook & captions section mein badal dein.",
+ "change it in the Hook & captions section if you don't like it."],
+["Khamoshi aur filler words kaat raha hoon…","Cutting silence and filler words…"],
+["Awaaz measure karke normalize on kar raha hoon…","Measuring loudness and turning normalize on…"],
+["Loudness measure nahi ho saka (","Loudness could not be measured ("],
+["Retention effects laga raha hoon…","Applying retention effects…"],
+["Captions ko face aur app buttons se door rakh raha hoon…","Keeping captions away from the face and app buttons…"],
+["Face-safe captions ON, safe-zone guides ON (sirf preview mein), ",
+ "Face-safe captions ON, safe-zone guides ON (preview only), "],
+["Clip ka sab se zyada energy wala frame dhoondh raha hoon…","Finding the clip's highest-energy frame…"],
+["Best frame nahi mila — current frame thumbnail mein hai.","No best frame found — the current frame is the thumbnail."],
+["Title, description, hashtags aur pinned comment bana raha hoon…","Building title, description, hashtags and pinned comment…"],
+["description, hashtags aur pinned comment tayyar.","description, hashtags and pinned comment are ready."],
+["STOP — ye step nahi chala.","STOP — this step did not run."],
+["STOP — yahin ruk gaya.","STOP — stopped here."],
+["🕘 Recent clip plans — reload ke baad bhi yahin","🕘 Recent clip plans — still here after reload"],
+["↩ Plan lagayein","↩ Use plan"],["planned clip(s)","planned clip(s)"],
+["✔ Transcript paste ho gaya — best-moment clips khud planned ho gaye.",
+ "✔ Transcript pasted — best-moment clips planned automatically."],
+["✔ Transcript khud parse ho gaya — best clips planned.","✔ Transcript parsed automatically — best clips planned."],
+["Plan link sahi nahi lagta — naya plan bana kar dobara copy karein.",
+ "That plan link does not look right — make a new plan and copy it again."],
+["🔗 Plan link copy ho gaya — phone ya doosre computer par kholein, yehi plan lag jayega, bas file drop karni hai.",
+ "🔗 Plan link copied — open it on your phone or another computer and this plan applies; just drop the file."],
+["Plan QR ke liye bohat lamba hai — Plan link copy karke bhej dein, wohi kaam karega.",
+ "The plan is too long for a QR — copy and send the plan link instead; it does the same job."],
+["QR library load nahi hui — Plan link copy karke bhej dein, wohi kaam karega.",
+ "The QR library did not load — copy and send the plan link instead."],
+["📝 Transcript yahan paste kar dein (Ctrl+V / long-press) — paste karte hi best clips khud ban jayenge.",
+ "📝 Paste the transcript here (Ctrl+V / long-press) — best clips build automatically on paste."],
+["👋 Wapas aa gaye — download ki hui video file yahan drop ya paste (Ctrl+V) kar dein, plan khud lag jayega.",
+ "👋 Welcome back — drop or paste (Ctrl+V) the downloaded video file here and the plan applies itself."],
+["📲 Share se link mil gaya — sab auto ho raha hai.","📲 Got the link from Share — everything is automatic now."],
+["✔ File ClipZylo mein khul gayi — Autopilot tayyar hai.","✔ File opened in ClipZylo — Autopilot is ready."],
+["ClipZylo free use karein — site copy karne ke bajaye link share karein. © 2026 ClipZylo",
+ "ClipZylo is free to use — please share the link instead of copying the site. © 2026 ClipZylo"],
+["Awaaz scan ho rahi hai…","Scanning audio…"],
+["best clips mil gaye — har card par clip ka asal first frame hai, kisi par tap karein, trim mein load ho jayega.",
+ "best clips found — every card shows the clip's real first frame; tap one to load it in the trimmer."],
+["AI captions ke baad dobara scan karein, score aur smart hoga.",
+ "Scan again after AI captions for a smarter score."],
+["Koi strong hisa nahi mila — clip manually select karein.",
+ "No strong part found — select the clip manually."],
+["Scan nahi ho saka. Clip manually select karein.","Scan failed. Select the clip manually."],
+["🖼 Clip frames video file aate hi khud ban jayenge — abhi har card par clip ka start time hai.",
+ "🖼 Clip frames build automatically once the video file arrives — cards show the clip start time for now."],
+["🖼 Clip frames ban rahe hain… ","🖼 Building clip frames… "],
+["clip frames tayyar hain — har tasveer clip ke pehle frame se li gayi hai.",
+ "clip frames are ready — each picture is the clip's first frame."],
+["clip frames tayyar hain.","clip frames are ready."],
+["clip frames ban gaye — baaki cards par start time hai (browser frame nahi de saka).",
+ "clip frames built — remaining cards show the start time (browser could not give a frame)."],
+["Preview dekh kar captions/export karein.","Watch the preview, then add captions/export."],
+["load ho gaya (","loaded ("],
+["Demo caption (AI nahi hai) — sirf preview, ye aap ka transcript NAHI hai. Edit kiye baghair export mein nahi jayega. AI Auto Captions dabayein ya khud captions likhein.",
+ "Demo caption (not AI) — preview only, this is NOT your transcript. It will not be exported unless you edit it. Use AI Auto Captions or type your own captions."],
+["Pehle video add karein — export size/time estimate yahan aayega.",
+ "Add a video first — the export size/time estimate appears here."],
+["Selected: Tiny (default). Base strong device ke liye optional upgrade hai.",
+ "Selected: Tiny (default). Base is an optional upgrade for strong devices."],
+["Tiny default hai (tez, ≈40 MB). Base sirf strong device / tez internet par upgrade karein — Urdu/Hindi accuracy behtar hogi.",
+ "Tiny is the default (fast, ≈40 MB). Upgrade to Base only on a strong device / fast connection for better Urdu/Hindi accuracy."],
+["Show all limits","Show all limits"],["Kam dikhayein","Show fewer"],
+["Saari limits dikhayein","Show all limits"]
+];
+var CZ48_RX = [
+[/(\d+) candidate clips? mile, score aur first frame ke saath — best khud chun raha hoon, baaki list mein hain\./g,
+ "$1 candidate clips found, with scores and first frames — picking the best, the rest stay in the list."],
+[/(\d+) candidate clips found, with scores and first frames — picking the best, the rest stay in the list\./g,
+ "$1 candidate clips mile, score aur first frame ke saath — best khud chun raha hoon, baaki list mein hain."],
+[/Video sirf ([\d.]+)s ki hai, is liye (\d+) alag strong clip\(s\) hi honestly ban sakay — lambi video par 5–10 milte hain\./g,
+ "The video is only $1s, so only $2 distinct strong clip(s) could honestly be made — longer videos get 5–10."],
+[/The video is only ([\d.]+)s, so only (\d+) distinct strong clip\(s\) could honestly be made — longer videos get 5–10\./g,
+ "Video sirf $1s ki hai, is liye $2 alag strong clip(s) hi honestly ban sakay — lambi video par 5–10 milte hain."],
+[/⚠ Video 15s se choti hai — scores isi liye capped hain; 15–30s\+ video par behtar clips aur score milte hain\./g,
+ "⚠ Video is under 15s — virality scores are capped for that reason (sub-scores stay raw signals); 15–30s+ videos get better clips and scores."],
+[/⚠ Video is under 15s — virality scores are capped for that reason \(sub-scores stay raw signals\); 15–30s\+ videos get better clips and scores\./g,
+ "⚠ Video 15s se choti hai — scores isi liye capped hain; 15–30s+ video par behtar clips aur score milte hain."],
+[/Clip (-?[\d.]+) LUFS tha — normalize gain ×([\d.]+) lag gaya \(target −14 LUFS\)\./g,
+ "Clip was $1 LUFS — normalize gain ×$2 applied (target −14 LUFS)."],
+[/Clip was (-?[\d.]+) LUFS — normalize gain ×([\d.]+) applied \(target −14 LUFS\)\./g,
+ "Clip $1 LUFS tha — normalize gain ×$2 lag gaya (target −14 LUFS)."],
+[/✔ Sab (\d+) /g,"✔ All $1 "],[/✔ All (\d+) /g,"✔ Sab $1 "],
+[/✔ Plan link se plan lag gaya: /g,"✔ Plan applied from link: "],
+[/✔ Plan applied from link: /g,"✔ Plan link se plan lag gaya: "],
+[/✔ Pichla plan wapas lag gaya: /g,"✔ Previous plan restored: "],
+[/✔ Previous plan restored: /g,"✔ Pichla plan wapas lag gaya: "],
+[/ — bas video file drop karein, baaki sab auto\./g," — just drop the video file, everything else is automatic."],
+[/ — just drop the video file, everything else is automatic\./g," — bas video file drop karein, baaki sab auto."],
+[/ — file drop karte hi sab khud lag jayega\./g," — everything applies itself when you drop the file."],
+[/ — everything applies itself when you drop the file\./g," — file drop karte hi sab khud lag jayega."],
+[/✔ Transcript mil gaya — (\d+) lines, best-moment clips khud planned ho gaye\./g,
+ "✔ Transcript received — $1 lines, best-moment clips planned automatically."],
+[/✔ Transcript received — (\d+) lines, best-moment clips planned automatically\./g,
+ "✔ Transcript mil gaya — $1 lines, best-moment clips khud planned ho gaye."]
+];
+var cz48Sorted = [], cz48SortedLen = -1;
+function cz48Norm(t){ return t.replace(/[\u00a0\t\r\n ]+/g, " "); }
+function cz48Dyn(str){
+  if(!str || typeof str !== "string") return str;
+  var out = cz48Norm(str), en = cz47Lang !== "ur";
+  if(cz48SortedLen !== CZ48_PAIRS.length){
+    cz48SortedLen = CZ48_PAIRS.length;
+    cz48Sorted = CZ48_PAIRS.slice().sort(function(a, b){
+      return Math.max(b[0].length, b[1].length) - Math.max(a[0].length, a[1].length); });
+  }
+  cz48Sorted.forEach(function(p){
+    var from = cz48Norm(en ? p[0] : p[1]), to = cz48Norm(en ? p[1] : p[0]);
+    if(from !== to && out.indexOf(from) !== -1) out = out.split(from).join(to);
+  });
+  /* CZ48_RX alternates [Urdu->English, English->Urdu, ...] — apply only our direction */
+  CZ48_RX.forEach(function(pr, i){ if((i % 2 === 0) === en) out = out.replace(pr[0], pr[1]); });
+  if(en && typeof CZ47_PATTERNS !== "undefined")
+    CZ47_PATTERNS.forEach(function(pr){ out = out.replace(pr[0], pr[1]); });
+  /* duplicate-verb glitch: "banayein banayein" -> "banayein" */
+  out = out.replace(/\b(banayein|karein|lagayein|dabayein|chunein|likhein|dekhein)(\s+\1\b)+/gi, "$1");
+  if(en){
+    out = out.replace("below the Caption self-test below checks", "the Caption self-test below checks");
+    out = out.replace("and below the ", "and the ");
+    out = out.replace("ZIP download download", "ZIP download");
+    out = out.replace(" download. No candidates?", ". No candidates?");
+  }
+  return out;
+}
+/* route every toast (message + action labels + close button) through i18n */
+if(typeof p4Toast === "function"){
+  var cz48PrevToast = p4Toast;
+  p4Toast = function(msg, type, actions){
+    var acts = (actions || []).map(function(a){
+      return { label:cz48Dyn(a.label), fn:a.fn };
+    });
+    cz48PrevToast(cz48Dyn(msg), type, acts);
+    var box = $("toasts");
+    if(box && box.lastChild){
+      box.lastChild.querySelectorAll("button").forEach(function(b){
+        b.textContent = cz48Dyn(b.textContent);
+      });
+    }
+  };
+}
+/* translate dynamic regions whenever they change (checklist, msgs, recent…) */
+var cz48ObsBusy = false, cz48ObsTimer = null;
+function cz48Sweep(){
+  if(cz48ObsBusy) return;
+  cz48ObsBusy = true;
+  try{
+    document.querySelectorAll("body").forEach(function(root){
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      var nodes = [], n;
+      while((n = walker.nextNode())) nodes.push(n);
+      nodes.forEach(function(node){
+        if(!node.nodeValue.trim()) return;
+        var p = node.parentElement;
+        if(!p || /SCRIPT|STYLE|TEXTAREA/.test(p.tagName)) return;
+        if(p.closest && p.closest("#transcriptBox,.sname,.chook,.seo,script,style")) return;
+        var next = cz48Dyn(node.nodeValue);
+        if(next !== node.nodeValue) node.nodeValue = next;
+      });
+    });
+    document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(function(el){
+      if(el.closest && el.closest(".seo,.changelog,footer")) return;
+      ["placeholder","aria-label","title"].forEach(function(attr){
+        var v = el.getAttribute(attr);
+        if(v){ var nv = cz48Dyn(v); if(nv !== v) el.setAttribute(attr, nv); }
+      });
+    });
+    var recent = $("jgRecent");
+    if(recent && !recent.querySelector(".jgRecentItem")){
+      recent.classList.remove("show"); recent.style.display = "none";
+    } else if(recent){ recent.style.display = ""; }
+  }catch(e){}
+  cz48ObsBusy = false;
+}
+try{
+  new MutationObserver(function(){
+    if(cz48ObsBusy) return;
+    clearTimeout(cz48ObsTimer);
+    cz48ObsTimer = setTimeout(cz48Sweep, 300);
+  }).observe(document.body, { childList:true, subtree:true, characterData:true });
+}catch(e){}
+
+/* ---------- export estimate: real engine + bitrate, ceiling not ±20% ---------- */
+var cz48LastRatio = null; /* actual/ceiling from last export this session */
+function cz48EngineName(){
+  var fmt = (typeof p3State === "function") ? p3State().format : "auto";
+  var wc = (typeof p3WebCodecsSupported === "function") && p3WebCodecsSupported();
+  var msg = $("formatMsg");
+  if(msg && /NOT available|available NAHI/.test(msg.textContent)) wc = false;
+  var mime = (typeof pickMime === "function") ? pickMime() : "";
+  var std = "Standard " + (mime && mime.indexOf("mp4") !== -1 ? "MP4" : "WebM") + " (MediaRecorder)";
+  if(fmt === "standard") return std;
+  if(wc) return fmt === "webcodecs" ? "Fast MP4 (WebCodecs)"
+    : cz48T("Auto best → Fast MP4 (WebCodecs)", "Auto best → Fast MP4 (WebCodecs)");
+  return fmt === "webcodecs"
+    ? cz48T(std + " — Fast MP4 is not available in this browser",
+            std + " — Fast MP4 is browser mein available nahi")
+    : cz48T("Auto best → " + std + " in this browser",
+            "Auto best → " + std + " is browser mein");
+}
+function cz48CeilMB(clipDur){
+  var q = (typeof p3State === "function") ? p3State().quality : 720;
+  var vbps = q === 1080 ? 12000000 : 8000000;
+  return { mb:(vbps + 192000) * clipDur / 8 / 1048576, vbps:vbps, q:q,
+           fps:(typeof p3State === "function") ? p3State().fps : 30 };
+}
+lfExportEstimate = function(clipDur){
+  clipDur = Math.max(0.1, clipDur || 0.1);
+  var c = cz48CeilMB(clipDur);
+  var ceilTxt = c.mb.toFixed(c.mb >= 100 ? 0 : 1);
+  var durTxt = clipDur.toFixed(1);
+  var engine = cz48EngineName();
+  var text;
+  if(cz48LastRatio){
+    var exp = c.mb * cz48LastRatio;
+    var expTxt = exp.toFixed(exp >= 10 ? 1 : 2);
+    text = cz48T(
+      "Estimate: ≈" + durTxt + "s render (real-time) · file ≈" + expTxt +
+      " MB expected from your last export (ceiling ≈" + ceilTxt + " MB at " +
+      (c.vbps / 1000000).toFixed(1) + " Mbps video + 192 kbps audio, " + c.q +
+      "p, " + c.fps + " fps, " + engine + ").",
+      "Estimate: ≈" + durTxt + "s render (real-time) · file ≈" + expTxt +
+      " MB expected hai pichle export ki bunyaad par (ceiling ≈" + ceilTxt + " MB, " +
+      (c.vbps / 1000000).toFixed(1) + " Mbps video + 192 kbps audio, " + c.q +
+      "p, " + c.fps + " fps, " + engine + ").");
+  } else {
+    text = cz48T(
+      "Estimate: ≈" + durTxt + "s render (real-time) · file up to ≈" + ceilTxt +
+      " MB at " + (c.vbps / 1000000).toFixed(1) + " Mbps video + 192 kbps audio (" +
+      c.q + "p, " + c.fps + " fps, " + engine + "). Simple/static scenes often " +
+      "export far smaller — the encoder only uses the bitrate it needs.",
+      "Estimate: ≈" + durTxt + "s render (real-time) · file zyada se zyada ≈" + ceilTxt +
+      " MB, " + (c.vbps / 1000000).toFixed(1) + " Mbps video + 192 kbps audio (" +
+      c.q + "p, " + c.fps + " fps, " + engine + "). Simple/static scene aksar " +
+      "bohat chhota export hota hai — encoder sirf zaroori bitrate use karta hai.");
+  }
+  return { mb:c.mb, text:text };
+};
+/* calibrate from the real exported blob; also refresh the estimate line */
+if(typeof p3ExportClip === "function"){
+  var cz48PrevExport = p3ExportClip;
+  p3ExportClip = function(opts){
+    return cz48PrevExport(opts).then(function(r){
+      try{
+        var dur = opts && opts.segments
+          ? opts.segments.reduce(function(a, s){ return a + (s[1] - s[0]); }, 0)
+          : (opts && opts.duration) || 0;
+        if(r && r.blob && r.blob.size && dur > 0.3){
+          var ceil = cz48CeilMB(dur).mb * 1048576;
+          if(ceil > 0) cz48LastRatio = Math.min(1, Math.max(0.02, r.blob.size / ceil));
+          var est = $("exportEstimate");
+          if(est && state.file && state.duration)
+            est.textContent = lfExportEstimate(Math.max(0.1, state.end - state.start)).text;
+        }
+      }catch(e){}
+      return r;
+    });
+  };
+}
+
+/* ---------- caption style tiles: your caption text, animate hovered/selected only ---------- */
+demoMaxAuto = function(){ return 0; }; /* no autoplay wall — hover/focus/selected only (max 2) */
+var cz48PrevDemoPhrases = demoPhrases;
+demoPhrases = function(st){
+  var box = $("capText");
+  var raw = box ? (box.value.trim() || (box.placeholder || "").trim()) : "";
+  if(raw && !st.rtl){
+    var words = raw.replace(/\*/g, "").split(/\s+/).filter(Boolean).slice(0, 24);
+    if(words.length >= 2){
+      var per = Math.max(2, st.mw || 3), out = [];
+      for(var i = 0; i < words.length && out.length < 4; i += per){
+        var grp = words.slice(i, i + per);
+        var kwIdx = grp.reduce(function(best, w, j){
+          return w.length > grp[best].length ? j : best; }, 0);
+        out.push(grp.map(function(w, j){ return j === kwIdx ? "*" + w + "*" : w; }).join(" "));
+      }
+      if(out.length) return out;
+    }
+  }
+  return cz48PrevDemoPhrases(st);
+};
+var cz48CapTimer = null;
+(function cz48TileText(){
+  var box = $("capText"); if(!box) return;
+  box.addEventListener("input", function(){
+    clearTimeout(cz48CapTimer);
+    cz48CapTimer = setTimeout(function(){
+      var grid = $("styleGrid");
+      if(grid && grid.children.length && typeof renderStyleGallery === "function")
+        renderStyleGallery();
+    }, 900);
+  });
+})();
+
+/* ---------- self-test: cached-model note, expected vs heard, real stage times ---------- */
+var CZ48_EXPECTED = "Hello. This is a caption test.";
+function cz48Similarity(heard){
+  function words(s){ return s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean); }
+  var exp = words(CZ48_EXPECTED), got = words(heard || "");
+  if(!got.length) return 0;
+  var hit = exp.filter(function(w){ return got.indexOf(w) !== -1; }).length;
+  return Math.round(100 * hit / exp.length);
+}
+function cz48SelfTestNote(){
+  var btn = $("capSelfTestBtn"); if(!btn) return;
+  var note = $("cz48SelfTestNote");
+  if(!note){
+    note = document.createElement("p");
+    note.id = "cz48SelfTestNote"; note.className = "hint";
+    btn.parentNode.insertBefore(note, btn.nextSibling);
+  }
+  var cachedKnown = (typeof cz45 !== "undefined" && cz45.loadedModels &&
+    cz45.loadedModels["onnx-community/whisper-tiny"]);
+  function paint(cached){
+    note.textContent = cached
+      ? cz48T("Whisper Tiny model is already cached — the self-test starts without a download.",
+              "Whisper Tiny model pehle se cache mein hai — self-test bina download shuru hoga.")
+      : cz48T("Whisper Tiny model is not cached yet — the first self-test downloads ≈40 MB once, then it is cached.",
+              "Whisper Tiny model abhi cache mein nahi — pehla self-test ≈40 MB ek dafa download karega, phir cache ho jayega.");
+  }
+  if(cachedKnown){ paint(true); return; }
+  paint(false);
+  if(typeof cz45CacheHas === "function")
+    cz45CacheHas("onnx-community/whisper-tiny").then(paint).catch(function(){});
+}
+cz45SelfTest = function(){
+  if(cz45.busy) return;
+  var btn = $("capSelfTestBtn"), box = $("capSelfTestMsg");
+  if(!btn || !box) return;
+  cz45.busy = true; cz45.stop = false;
+  cz45.lastRetry = cz45SelfTest;
+  cz45HideError();
+  btn.disabled = true;
+  box.style.display = "block";
+  var lines = [], tAll = performance.now(), tStage = tAll;
+  function render(){ box.innerHTML = lines.map(function(l){ return escapeHtml(l); }).join("<br>"); }
+  function line(t){ lines.push(t); render(); }
+  function setLast(t){ lines[lines.length - 1] = t; render(); }
+  function secs(){ var s = ((performance.now() - tStage) / 1000).toFixed(1); tStage = performance.now(); return s; }
+  line(cz48T("🧪 Caption self-test running — expected speech: “" + CZ48_EXPECTED + "”",
+             "🧪 Caption self-test chal raha hai — expected awaaz: “" + CZ48_EXPECTED + "”"));
+  var stage = "audio";
+  Promise.resolve().then(function(){
+    if(typeof cz45CacheHas === "function")
+      return cz45CacheHas("onnx-community/whisper-tiny").then(function(cached){
+        line(cached
+          ? cz48T("📦 Model: already cached — no download needed.",
+                  "📦 Model: pehle se cache mein hai — download nahi hoga.")
+          : cz48T("📦 Model: not cached — first run downloads ≈40 MB once.",
+                  "📦 Model: cache mein nahi — pehli dafa ≈40 MB download hoga."));
+      }).catch(function(){});
+  }).then(function(){
+    tStage = performance.now();
+    line(cz48T("⏳ Stage 1 · Decoding sample audio…","⏳ Stage 1 · Sample audio decode ho raha hai…"));
+    var bin = atob(CZ45_SAMPLE_B64), buf = new ArrayBuffer(bin.length);
+    var bytes = new Uint8Array(buf);
+    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var tmp = new AC();
+    return tmp.decodeAudioData(buf).then(function(audio){
+      if(tmp.close) tmp.close();
+      var off = new OfflineAudioContext(1, Math.ceil(audio.duration * 16000), 16000);
+      var src = off.createBufferSource(); src.buffer = audio;
+      src.connect(off.destination); src.start();
+      return off.startRendering();
+    }).then(function(rendered){
+      var prep = cz45Prep(rendered.getChannelData(0), 0);
+      if(prep.stats.silent) throw cz45Err("silent",
+        cz48T("Sample audio came out silent — audio stage failed.",
+              "Sample audio khaamosh nikli — audio stage fail."));
+      setLast(cz48T("✔ Stage 1 · Audio decode + mono 16kHz + loudness prep — PASS (",
+                    "✔ Stage 1 · Audio decode + mono 16kHz + loudness prep — PASS (") +
+        (prep.samples.length / 16000).toFixed(1) + "s audio, " + secs() + "s)");
+      return prep;
+    });
+  }).then(function(prep){
+    stage = "model";
+    line(cz48T("⏳ Stage 2 · Loading Whisper Tiny model…","⏳ Stage 2 · Whisper Tiny model load ho raha hai…"));
+    return cz45LoadModel("tiny", function(p, text){
+      setLast(cz48T("⏳ Stage 2 · Model download: ","⏳ Stage 2 · Model download: ") +
+        Math.round(p) + "%" + (text ? " — " + text : ""));
+    }, function(t){ cz45Diag(t); }).then(function(loaded){
+      var info = cz45.modelInfo || {};
+      setLast(cz48T("✔ Stage 2 · Model load — PASS (Tiny, ","✔ Stage 2 · Model load — PASS (Tiny, ") +
+        (info.device || "wasm") + " mode" +
+        (info.cached ? cz48T(", from cache",", cache se") : cz48T(", downloaded",", download ho gaya")) +
+        ", " + secs() + "s)");
+      return { prep:prep, pipe:loaded.pipe };
+    });
+  }).then(function(ctx){
+    stage = "transcribe";
+    line(cz48T("⏳ Stage 3 · Transcribing the sample speech…","⏳ Stage 3 · Sample awaaz ke captions likhe ja rahe hain…"));
+    return cz45Transcribe(ctx.pipe, ctx.prep.samples, 0,
+      { forceLang:"english", onNote:function(t){ cz45Diag(t); } })
+    .then(function(res){
+      var heard = res.words.map(function(w){ return w.text; }).join(" ").trim();
+      var sim = cz48Similarity(heard);
+      setLast(cz48T("✔ Stage 3 · Transcribe finished in ","✔ Stage 3 · Transcribe mukammal ") + secs() + "s");
+      line(cz48T("Expected: “","Expected: “") + CZ48_EXPECTED + "”");
+      line(cz48T("Heard:    “","Suna:     “") + (heard || cz48T("(empty)","(khaali)")) + "”");
+      line(cz48T("Similarity: ","Similarity: ") + sim + "% · " +
+        cz48T("total ","kul ") + ((performance.now() - tAll) / 1000).toFixed(1) + "s");
+      if(sim >= 60){
+        line(cz48T("✅ Self-test PASS — the caption pipeline works on this device. Now tap AI Auto Captions on your video; if it struggles there, the cause is the video's audio/language, not the tool.",
+                   "✅ Self-test PASS — caption pipeline is device par kaam kar rahi hai. Ab apni video par AI Auto Captions dabayein; wahan masla aaye to wajah video ki awaaz/language hogi, tool ki nahi."));
+        cz45Diag(cz48T("✅ Caption self-test PASS","✅ Caption self-test PASS"));
+      } else {
+        line(cz48T("⚠ Self-test PARTIAL — the pipeline ran, but the transcript does not match the sample well enough to call it a pass. Retry once; if it stays garbled, this device/browser is weak for Whisper — try desktop Chrome, or manual captions / SRT import.",
+                   "⚠ Self-test PARTIAL — pipeline chali, lekin transcript sample se itna match nahi ke PASS kaha jaye. Ek dafa retry karein; phir bhi garbled aaye to ye device/browser Whisper ke liye kamzor hai — desktop Chrome try karein, ya manual captions / SRT import use karein."));
+        cz45Diag(cz48T("⚠ Caption self-test PARTIAL (" + sim + "% similarity)",
+                       "⚠ Caption self-test PARTIAL (" + sim + "% similarity)"));
+      }
+    });
+  }).catch(function(err){
+    var name = cz45StageName((err && err.czStage) || stage);
+    line(cz48T("✗ Self-test FAIL — ","✗ Self-test FAIL — ") + name + ": " +
+      (err && err.message ? err.message : err) +
+      " (" + ((performance.now() - tAll) / 1000).toFixed(1) + "s)");
+    cz45ShowError(err && err.czStage ? err :
+      cz45Err(stage, err && err.message ? err.message : String(err)), cz45SelfTest);
+  }).then(function(){
+    cz45.busy = false;
+    btn.disabled = false;
+    cz48SelfTestNote();
+  });
+};
+/* rebind: the old listener captured the previous function object */
+(function cz48RebindSelfTest(){
+  var b = $("capSelfTestBtn"); if(!b || !b.parentNode) return;
+  var clone = b.cloneNode(true);
+  b.parentNode.replaceChild(clone, b);
+  clone.addEventListener("click", function(){ cz45SelfTest(); });
+  cz48SelfTestNote();
+})();
+
+/* ---------- sample CTA: one wording everywhere ---------- */
+function cz48SyncSampleCta(){
+  var label = cz48T("🎬 Try sample demo","🎬 Sample demo try karein");
+  var main = $("sampleDemoBtn");
+  if(main && !main.disabled) main.textContent = label;
+  document.querySelectorAll('[data-p4="sample"]').forEach(function(b){
+    b.textContent = label;
+  });
+  document.querySelectorAll('[role="tab"],.addTabs button').forEach(function(b){
+    if(/Sample/.test(b.textContent)) b.textContent = label;
+  });
+}
+/* language toggle: re-sync dynamic bits the walker cannot know */
+if(typeof p3ApplyLang === "function"){
+  var cz48PrevApplyLang = p3ApplyLang;
+  p3ApplyLang = function(lang){
+    cz48PrevApplyLang(lang);
+    cz48SyncSampleCta();
+    cz48SelfTestNote();
+    if(typeof cz47DemoNote === "function") cz47DemoNote();
+    var est = $("exportEstimate");
+    if(est && state.file && state.duration)
+      est.textContent = lfExportEstimate(Math.max(0.1, state.end - state.start)).text;
+    if(typeof jgRenderRecent === "function") jgRenderRecent();
+    cz48Sweep();
+  };
+}
+
+/* ---------- CSS polish: toast clear of controls, sub-score contrast ---------- */
+(function cz48Css(){
+  var st = document.createElement("style");
+  st.textContent =
+    ".toasts{max-width:min(92vw,380px);pointer-events:none}" +
+    ".toast{pointer-events:auto}" +
+    "@media(max-width:700px){.toasts{bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}" +
+    ".subScores .ss{color:#d7deee;font-size:12.5px}" +
+    ".subScores .bar{background:#2c3650}" +
+    ".cand .score.capped{font-size:15px;line-height:1.15}" +
+    ".cand .capNote{display:block;color:#ffd166;font-weight:700;font-size:12px;margin-top:4px}";
+  document.head.appendChild(st);
+})();
+
+cz48SyncSampleCta();
+cz48Sweep();
+
+/* ---------- v4.8 audit fixes: leftover mixing, demo label, tile autoplay ---------- */
+CZ48_PAIRS.push(
+["🤖 AI captions banayein","🤖 Create AI captions"],
+["Share tool aur Copy link","Share tool and Copy link"],
+["📦 Model Tiny: pehli dafa download hoga (≈40 MB, internet chahiye), phir cache ho jayega.",
+ "📦 Model Tiny: downloads once (≈40 MB, internet needed), then cached."],
+["📦 Model Base: pehli dafa download hoga (≈145 MB, internet chahiye), phir cache ho jayega.",
+ "📦 Model Base: downloads once (≈145 MB, internet needed), then cached."],
+["📦 Model Tiny: browser cache mein hai ✔ — download nahi hoga, captions tez shuru honge.",
+ "📦 Model Tiny: in browser cache ✔ — no download, captions start fast."],
+["📦 Model Base: browser cache mein hai ✔ — download nahi hoga, captions tez shuru honge.",
+ "📦 Model Base: in browser cache ✔ — no download, captions start fast."],
+["cache check ho raha hai…","checking cache…"],
+["loaded hai (","loaded ("],
+["mode) — captions foran shuru honge.","mode) — captions start instantly."],
+["100 MB se bari (kamzor device par 50 MB+) ya bohat lambi file par Large File Mode khud on ho jata hai — preview stream hota hai, scan sampled chunks mein (scanned % + STOP, partial results usable), Whisper captions sirf selected clip range ke 30-second chunks mein (partial transcript + resume). Poori file RAM mein decode nahi hoti. Phir bhi browser RAM asal hadd hai: desktop Chrome best hai, 2 GB se bari file kamzor phone par ruk sakti hai — wahan pehle chhota range trim karein.",
+ "files over 100 MB (50 MB+ on weak devices) or very long videos turn Large File Mode on automatically — preview streams, scan samples chunks (scanned % + STOP, partial results usable), Whisper captions run only on your selected clip range in 30-second chunks (partial transcript + resume). The whole file is never decoded into RAM. Browser RAM is still the ceiling: desktop Chrome is best, and files over 2 GB may fail on weak phones — trim a short range first there."],
+["file ya link","file or link"]
+);
+/* demo caption label also for the grey placeholder example */
+var cz48PrevDemoNote = cz47DemoNote;
+cz47DemoNote = function(){
+  cz48PrevDemoNote();
+  var box = $("capText"), note = $("cz47DemoNote");
+  if(!box || !note) return;
+  if(!box.value.trim() && !state.transcript.length){
+    note.style.display = "";
+    note.textContent = cz48T(
+      "Demo caption (not AI) — the grey text is only a placeholder example, not your transcript. Type your own captions or use AI Auto Captions.",
+      "Demo caption (AI nahi hai) — grey text sirf placeholder example hai, aap ka transcript nahi. Khud captions likhein ya AI Auto Captions dabayein.");
+  }
+};
+cz47DemoNote();
+/* stop tile autoplay started before this patch; re-render with caption text */
+/* every tile shows your caption text (or the labelled demo caption), not generic samples */
+var cz48PrevRenderGallery = renderStyleGallery;
+renderStyleGallery = function(){
+  cz48PrevRenderGallery();
+  demoLive.forEach(function(t){
+    if(t._demo && !(t._demo.modes || []).length) demoSetPhrase(t, 0);
+  });
+};
+(function cz48Tiles(){
+  try{
+    demoLive.slice().forEach(function(t){ demoRelease(t, "auto"); });
+    var grid = $("styleGrid");
+    if(grid && grid.children.length && typeof renderStyleGallery === "function")
+      renderStyleGallery();
+  }catch(e){}
+})();
+cz48SyncSampleCta();
+cz48Sweep();
+
+/* ---------- v4.8: checklist/announce routed through i18n at the source ---------- */
+CZ48_PAIRS.push(
+[" aur "," and "],
+["🎬 Sample ban raha hai… ","🎬 Creating sample… "],
+["Sample demo video ban rahi hai, 5 second lageinge.","Creating the sample demo video, about 5 seconds."],
+["GPU adapter nahi mila — WASM fallback chalega","No GPU adapter found — WASM fallback will run"],
+["GPU adapter mila — AI tez chalega","GPU adapter found — AI runs faster"],
+["GPU adapter check ho raha hai…","Checking GPU adapter…"],
+["WebGPU adapter nahi mila — Whisper WASM mode mein chalega","No WebGPU adapter — Whisper will run in WASM mode"],
+[" — browser nahi batata"," — browser does not report it"],
+["quick speed test (chhota benchmark)","quick speed test (small benchmark)"],
+["caption demos ek saath ","caption demos at once "],
+[" — khud laga diya hai."," — applied automatically."],
+[" Kamzor device ke liye halki settings rakhi hain taake browser hang na ho; quality phir bhi Shorts-ready rahegi.",
+ " Light settings are kept for this weak device so the browser does not hang; quality stays Shorts-ready."],
+[" Taqatwar device hai, is liye full quality khud on kar di hai.",
+ " Strong device, so full quality is on automatically."],
+[" Aap ki manual choice yaad hai ("," Your manual choice is remembered ("],
+[") — woh force nahi hogi.",") — it will not be forced."],
+[" Kuch badalna ho to wahi setting badal dein, choice yaad rahegi.",
+ " To change anything, change that setting — your choice is remembered."],
+["Badalna ho to upar se badal dein, aap ki choice yaad rahegi.",
+ "Change it above anytime; your choice is remembered."],
+["Waveform scan ke saath banta jayega — “Make best clips” ya Autopilot dabayein. Waveform par tap karke seek bhi kar sakte hain.",
+ "The waveform builds with the scan — tap “Make best clips” or Autopilot. Tap the waveform to seek."],
+["Waveform scan ke saath banta jayega.","The waveform builds as the scan runs."],
+["Is clip mein kaatne layak khamoshi nahi — phir bhi removal on hai.",
+ "No silence worth cutting in this clip — removal stays on."],
+["Filler removal ke liye transcript chahiye — AI captions (AI captions section) ke baad ho jayega.",
+ "Filler removal needs a transcript — it works after AI captions (AI captions section)."],
+["thumbnail mein lag gaya — badalna ho to Thumbnail section se badal dein.",
+ "is set as the thumbnail — change it in the Thumbnail section if you like."]
+);
+function cz48TranslateEl(root){
+  if(!root) return;
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  var nodes = [], n;
+  while((n = walker.nextNode())) nodes.push(n);
+  nodes.forEach(function(node){
+    if(!node.nodeValue.trim()) return;
+    var next = cz48Dyn(node.nodeValue);
+    if(next !== node.nodeValue) node.nodeValue = next;
+  });
+}
+if(typeof apRenderSteps === "function"){
+  var cz48PrevApRender = apRenderSteps;
+  apRenderSteps = function(){ cz48PrevApRender(); cz48TranslateEl($("apSteps")); };
+}
+if(typeof apSetStep === "function"){
+  var cz48PrevApSet = apSetStep;
+  apSetStep = function(id, status, detail){
+    cz48PrevApSet(id, status, detail);
+    cz48TranslateEl($("apStep-" + id));
+  };
+}
+if(typeof p4Announce === "function"){
+  var cz48PrevAnnounce = p4Announce;
+  p4Announce = function(msg){ cz48PrevAnnounce(cz48Dyn(msg)); };
+}
+if(typeof jgRenderRecent === "function"){
+  var cz48PrevRecent = jgRenderRecent;
+  jgRenderRecent = function(){
+    cz48PrevRecent();
+    var box = $("jgRecent");
+    if(box && !box.querySelector(".jgRecentItem")){
+      box.classList.remove("show"); box.style.display = "none";
+    } else if(box){ box.style.display = ""; cz48TranslateEl(box); }
+  };
+  jgRenderRecent();
+}
+setInterval(cz48Sweep, 3000);
+cz48Sweep();
+
+/* ---------- v4.8: remaining advanced-panel strings ---------- */
+CZ48_PAIRS.push(
+["Large File Mode standby hai — ","Large File Mode is on standby — "],
+[" MB se bari ya bohat lambi video aate hi khud on ho jayega. Preview hamesha stream hota hai, poori file RAM mein load nahi hoti.",
+ " MB or a very long video arrives, it turns on itself. Preview always streams; the whole file never loads into RAM."],
+["se bari\n        (kamzor device par 50","or larger\n        (50"],
+["MB se bari) ya bohat lambi video aate hi khud on ho jayega.\n        Preview hamesha stream hota hai, poori file RAM mein load nahi hoti.",
+ "MB on weak devices) or a very long video arrives, it turns on itself. Preview always streams; the whole file never loads into RAM."],
+["awaaz ki energy poori video decode kiye baghair, jagah-jagah sample windows se check hoti hai — scanned % nazar aata hai, STOP par partial results bhi use ho jate hain.",
+ "audio energy is sampled in windows without decoding the whole video — scanned % is shown, and partial results stay usable on STOP."],
+["Thumbnail text style (caption library se)","Thumbnail text style (from caption library)"],
+["Background music (apni file)","Background music (your file)"],
+["Effect at payoff (ending se pehle)","Effect at payoff (before the ending)"],
+["⚠️ Pehli dafa Kokoro AI voice model download hoga — lagbhag ","⚠️ First time, the Kokoro AI voice model downloads — about "],
+["(Wi-Fi best hai), phir browser cache mein reh jata hai. Script aur awaaz device par hi bante hain, kahin upload nahi hote.",
+ "(Wi-Fi is best), then it stays in browser cache. Script and voice are made on your device, never uploaded."],
+["Samajh gaya — download + generate karein","Got it — download + generate"],
+["⬆ Apni voice file lagayein","⬆ Add your voice file"],
+["Original awaaz duck karein","Duck original audio"],
+["Jab voiceover bole, video ki asal awaaz halki ho jati hai.","While the voiceover speaks, the video's original audio ducks down."],
+["Browser voices device par depend karti hain (Urdu voice ho to list mein nazar aayegi) —\n          ye sirf sunne ke liye hain, export mein record nahi hoti. Export ke liye Kokoro ya apni voice file use karein.",
+ "Browser voices depend on your device (an Urdu voice appears in the list if present) — they are listen-only and do not record into the export. Use Kokoro or your own voice file for export."],
+["Browser voice load ho rahi hai…","Loading browser voices…"],
+["Kokoro voice upar wale voiceover card se banti hai (pehli dafa ~90 MB model, phir cache) —\n          script wahan khud copy ho jayegi. Browser voice sirf sunne ke liye hai, export mein record nahi hoti.",
+ "Kokoro voice is made in the voiceover card above (first time ~90 MB model, then cached) — the script copies there itself. Browser voice is listen-only and does not record into the export."],
+["Background — gradient chunein ya apni image/video lagayein","Background — pick a gradient or add your image/video"],
+["🖼️ Background image / video choose karein","🖼️ Choose background image / video"],
+["On-screen title (optional — khaali ho to hook use hoga)","On-screen title (optional — hook is used if empty)"],
+["Podcast/voice note lagayein — animated waveform, title aur captions ke saath vertical video banega.\n          Captions ke liye upar script box mein lines likh dein (khud time ho jayengi), ya transcript ho to woh use hoga.",
+ "Add a podcast/voice note — a vertical video is made with animated waveform, title and captions. For captions, write lines in the script box above (auto-timed), or a transcript is used if present."],
+["Script bara bara screen par khud scroll hota hai — camera ki taraf dekh kar parhein.\n          Speed, font size aur mirror mode (teleprompter glass ke liye) control karein.\n          Neeche ","The script scrolls big on screen by itself — read it looking at the camera. Control speed, font size and mirror mode (for teleprompter glass). Below are "],
+[" aur script templates hain — tap karein, khud lag jayega."," and script templates — tap to apply."],
+["🎤 Teleprompter kholein","🎤 Open teleprompter"],
+["Script faceless box se aayegi — khaali ho to hook/captions use honge.","Script comes from the faceless box — hook/captions are used if empty."],
+["📝 Script templates — tap karein, script bhar jayegi","📝 Script templates — tap to fill the script"],
+["🔍 Hook search karein… (question, number, urdu, gta)","🔍 Search hooks… (question, number, urdu, gta)"],
+["Free key yahan se milti hai: Google AI Studio","Get a free key here: Google AI Studio"],
+["— Google account se sign in karein, \"Create API key\" dabayein. Card nahi chahiye, free tier hai.\n          Key use karne par sirf hook/transcript text Google ko jata hai, video kabhi nahi.",
+ "— sign in with your Google account and tap \"Create API key\". No card needed, free tier. Using the key sends only hook/transcript text to Google, never the video."],
+["Clip ko posting plan mein add karein, best-time suggestions dekhein aur calendar\n          reminder (.ics) download karein. ","Add the clip to a posting plan, see best-time suggestions and download a calendar reminder (.ics). "],
+["auto-posting ke liye platform account aur\n          API chahiye hoti hai — ye planner reminder deta hai, upload aap khud karte hain.",
+ "auto-posting needs a platform account and API — this planner gives reminders; you upload yourself."],
+["Hook se khud aa jayega agar khaali chhoda","Comes from the hook if left empty"],
+[" hashtags selected — chip par tap karke on/off karein, phir copy karein. "," hashtags selected — tap chips to toggle, then copy. "],
+["YouTube par 3–5 strong tags best rehte hain, TikTok/Reels par zyada chal jate hain.",
+ "3–5 strong tags work best on YouTube; more is fine on TikTok/Reels."],
+["Best time mashwara: shaam ","Best time tip: evening "],
+[" aur raat "," and night "],
+[" par Shorts aam tor par zyada chalte hain."," Shorts usually do better."],
+["Best time mashwara: ","Best time tip: "],
+[" jab log scroll karte hain."," when people scroll."],
+["Best time mashwara: weekday subah ","Best time tip: weekday morning "],
+[", office hours se pehle.",", before office hours."],
+[" aur shaam "," and evening "],
+[" ke aas-paas."," or so."],
+["Abhi koi model cache nahi mila — model pehli dafa istemal par download hoga.",
+ "No model cache found yet — models download on first use."],
+[" cache store(s) mojood hain — jo model ek dafa download ho gaya, woh inhi mein rehta hai.",
+ " cache store(s) present — downloaded models live there."],
+["Browser storage istemal: ","Browser storage used: "],
+[" Exact per-model size browser nahi batata, is liye andaza likha hai. Cache saaf karne se project/settings nahi udte — sirf models dobara download honge.",
+ " The browser does not report exact per-model sizes, so estimates are shown. Clearing cache does not delete projects/settings — models just re-download."],
+["Desktop Chrome / Edge par sab se best chalta hai.","Runs best on desktop Chrome / Edge."],
+["Mobile par bhi chalega, lekin bari files slow ho sakti hain ya memory ki wajah se ruk sakti hain.",
+ "Works on mobile too, but large files may be slow or stop from memory limits."],
+["Bari files / lambi videos:","Large files / long videos:"],
+["YouTube link se download nahi hota — baaki sab auto hai.","No downloading from YouTube links — everything else is automatic."],
+["Export format browser par depend karta hai:","Export format depends on your browser:"],
+["jahan browser support kare wahan MP4, warna WebM milega — format hamesha saaf likha nazar aayega.",
+ "MP4 where the browser supports it, otherwise WebM — the format is always labelled clearly."],
+["aap ke device aur original video par depend karti hai. Export ke doran tab open rakhein.",
+ "depends on your device and the original video. Keep the tab open during export."]
+);
+cz48Sweep();
+
+CZ48_PAIRS.push(
+["✍️ Hook / transcript se script bhar dein","✍️ Fill script from hook / transcript"],
+["⬆ Apni voice file","⬆ Your voice file"],
+["↩ Video preview par wapas","↩ Back to video preview"],
+["🎧 Audiogram — audio file se waveform video","🎧 Audiogram — waveform video from an audio file"],
+["(Wi-Fi best hai), phir browser cache mein reh jata hai. Script and awaaz device par hi bante hain, kahin upload nahi hote.",
+ "(Wi-Fi is best), then it stays in browser cache. Script and voice are made on your device, never uploaded."],
+["Script and awaaz device par hi bante hain, kahin upload nahi hote.",
+ "Script and voice are made on your device, never uploaded."]
+);
+cz48Sweep();
+
+CZ48_PAIRS.push(
+["Aap ke browser mein:","In your browser:"],
+["Browser voice (fallback — bina download)","Browser voice (fallback — no download)"],
+["▶ Sunein","▶ Listen"],
+["ya bohat lambi file par Large File Mode khud on ho jata hai — preview stream hota hai, scan sampled chunks mein (scanned % + STOP, partial results usable), Whisper captions sirf selected clip range ke 30-second chunks mein (partial transcript + resume). Poori file RAM mein decode nahi hoti. Phir bhi browser RAM asal hadd hai: desktop Chrome best hai, 2 GB se bari file kamzor phone par ruk sakti hai — wahan pehle chhota range trim karein.",
+ "or a very long file turns Large File Mode on automatically — preview streams, scan samples chunks (scanned % + STOP, partial results usable), Whisper captions run only on your selected clip range in 30-second chunks (partial transcript + resume). The whole file is never decoded into RAM. Browser RAM is still the ceiling: desktop Chrome is best, and files over 2 GB may fail on weak phones — trim a short range first there."],
+["Video kahin upload nahi hoti.","Your video never uploads anywhere."],
+["Slow phone par kuch minute lag sakte hain. Bari/lambi file par Whisper sirf ","On a slow phone it can take a few minutes. On large/long files Whisper only listens to the "],
+[" sunta hai, 30-second chunks mein — STOP par partial transcript milta hai aur wahi se resume hota hai. ",
+ " in 30-second chunks — STOP gives a partial transcript and resume continues from there. "],
+["captions na banein to neeche wala ","if captions do not extract, the "],
+[" sample awaaz se poori pipeline check kar deta hai"," below checks the full pipeline with sample speech"]
+);
+cz48Sweep();
+
+CZ48_PAIRS.push(
+["Bolti hui awaaz se khud captions bante hain — timing ke saath, bilkul aap ke device par. Pehli dafa AI model download hoga (Tiny ≈40 MB), phir browser mein cache ho jata hai.",
+ "Timed captions from speech, entirely on your device. The AI model downloads once (Tiny ≈40 MB), then stays cached."],
+["captions na banein to khaali result kabhi nahi milega — exact stage (audio / model / transcribe), wajah aur fix laal card mein dikhega, ek-tap Retry ke saath. Halki awaaz khud boost hoti hai, language khaali aaye to alternate setting se khud dobara try hota hai, aur neeche ",
+ "if captions do not extract you never get an empty result — the exact stage (audio / model / transcribe), reason and fix show in a red card with one-tap Retry. Quiet audio boosts itself, an empty language result retries with an alternate setting, and the "],
+["Base — better quality (bara download)","Base — better quality (larger download)"]
+);
+cz48Sweep();
+
+CZ48_PAIRS.push(
+["Link se video load","Load video by link"],
+[" — khud select kar diya hai, badalna ho to badal dein."," — selected automatically; change it anytime."],
+["Outro text card (aakhri 1.6 second)","Outro text card (last 1.6 seconds)"],
+["Clip ke end par aap ka follow/subscribe message bara nazar aayega.","Your follow/subscribe message shows big at the clip end."],
+["auto-posting ke liye platform account and API chahiye hoti hai — ye planner reminder deta hai, upload aap khud karte hain.",
+ "auto-posting needs a platform account and API — this planner gives reminders; you upload yourself."],
+["Podcast/voice note lagayein — animated waveform, title and captions ke saath vertical video banega. Captions ke liye upar script box mein lines likh dein (khud time ho jayengi), ya transcript ho to woh use hoga.",
+ "Add a podcast/voice note — a vertical video is made with animated waveform, title and captions. For captions, write lines in the script box above (auto-timed), or a transcript is used if present."],
+["Script bara bara screen par khud scroll hota hai — camera ki taraf dekh kar parhein. Speed, font size and mirror mode (teleprompter glass ke liye) control karein. Neeche ",
+ "The script scrolls big on screen by itself — read it looking at the camera. Control speed, font size and mirror mode (for teleprompter glass). Below are "],
+[" and script templates hain — tap karein, khud lag jayega."," and script templates — tap to apply."],
+["✔ Link se video load ho gayi: ","✔ Video loaded from link: "]
+);
+cz48Sweep();
+
+CZ48_PAIRS.push(
+["Quick title helper (hook se)","Quick title helper (from hook)"],
+["Reach — baray viral tags","Reach — big viral tags"],
+["Niche — apni audience ke tags","Niche — your audience's tags"],
+["Waveform scan ke saath banta jayega — ‘Make best clips’ ya Autopilot dabayein. Tap the waveform to seek.",
+ "The waveform builds with the scan — tap ‘Make best clips’ or Autopilot. Tap the waveform to seek."],
+["Waveform scan ke saath banta jayega — “Make best clips” ya Autopilot dabayein.",
+ "The waveform builds with the scan — tap “Make best clips” or Autopilot."]
+);
+cz48Sweep();
+
+CZ48_PAIRS.push(
+["⚠ Captions ruk gaye","⚠ Captions stopped"],
+["⏹ Captions ruk gaye — partial transcript tayyar hai (","⏹ Captions stopped — partial transcript is ready ("],
+["⏹ Captions ruk gaye — jo ban gaya woh transcript mein hai. Dobara dabayein to phir shuru hoga.",
+ "⏹ Captions stopped — what was made is in the transcript. Tap again to restart."],
+["milta hai. Candidate na hon to tool khud scan karke best clips dhoondh leta hai.",
+ ". No candidates? The tool scans and finds the best clips itself."],
+["✔ ZIP download ho gaya — ","✔ ZIP downloaded — "],
+[" — ZIP download karein, har clip ke saath posting pack bhi hoga.",
+ " — download the ZIP; every clip includes its posting pack."]
+);
+cz48Sweep();
+
+CZ48_PAIRS.push(
+["Batch factory — saare best clips ek saath","Batch factory — all best clips together"],
+["Saare candidate clips ek ke baad ek, current best settings ke saath export ho jate hain — har clip ke saath us ka posting pack (title, description, hashtags, pinned) bhi. Aakhir mein ek ",
+ "All candidate clips export one by one with your current best settings — each with its posting pack (title, description, hashtags, pinned). At the end you get one "],
+["Har clip real-time render hota hai, is liye tab open rakhein; ","Each clip renders in real time, so keep the tab open; "],
+[" kabhi bhi daba sakte hain."," works anytime."]
+);
+cz48Sweep();
+
+CZ48_PAIRS.push(
+["candidate clips mile, score and first frame ke saath — best khud chun raha hoon, baaki list mein hain.",
+ "candidate clips found, with scores and first frames — picking the best, the rest stay in the list."],
+["thumbnail mein lag gaya — Thumbnail section se badal dein agar pasand na aaye.",
+ "is set as the thumbnail — change it in the Thumbnail section if you like."],
+["thumbnail mein lag gaya — ","is set as the thumbnail — "]
+);
+cz48Sweep();
+
+CZ48_PAIRS.push(
+["Ho gaya! ","Done! "],
+["s ka ","s "],
+[" clip tayyar hai ("," clip is ready ("],
+["Fast MP4 is browser mein nahi chala, standard export use hua.",
+ "Fast MP4 did not run in this browser; standard export was used."],
+["Fast MP4 (WebCodecs) nahi chala (","Fast MP4 (WebCodecs) did not run ("],
+[") — standard export se bana rahe hain…",") — building with standard export…"],
+["Is browser mein WebCodecs available nahi — standard export use ho raha hai.",
+ "WebCodecs is not available in this browser — standard export is being used."]
+);
+cz48Sweep();
+window.ClipZyloDemoPolish = { version:"v4.8", estimate:lfExportEstimate,
+  dyn:cz48Dyn, similarity:cz48Similarity };
 
 parseCaptions();
 syncRangeUI();
