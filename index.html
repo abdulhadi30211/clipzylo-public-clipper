@@ -872,7 +872,7 @@
 <video id="src" class="srVideo" playsinline preload="auto"></video>
 <div class="wrap">
   <nav class="p4bar" aria-label="Quick actions">
-    <span class="p4brand"><span class="mark">▶</span>ClipZylo <span class="verPill" title="ClipZylo version">v4.9 · Language Fix</span></span>
+    <span class="p4brand"><span class="mark">▶</span>ClipZylo <span class="verPill" title="ClipZylo version">v4.9.1 · Demo Label Fix</span></span>
     <ol class="p4steps" id="p4Steps" aria-label="Progress">
       <li data-step="1" class="active"><i>1</i><span>Add video</span></li><li class="sep" aria-hidden="true"></li>
       <li data-step="2"><i>2</i><span>Edit / Autopilot</span></li><li class="sep" aria-hidden="true"></li>
@@ -1260,6 +1260,7 @@
         <label class="check"><input type="checkbox" id="applyHookStyle">
           <span>Caption style hook par bhi lagao<small>Jo caption style select karein, hook title bhi usi style mein hoga.</small></span></label>
         <label class="f" for="capText">Captions — one line per thought</label>
+        <p class="hint" id="cz47DemoNote" aria-live="polite" style="font-weight:700;color:#ffd166;margin:10px 0 6px">Demo caption (not AI-generated) — the grey text is only a placeholder example, not your transcript. Type your own captions or use AI Auto Captions.</p>
         <textarea id="capText" placeholder="You will not *believe* this&#10;Watch till the *end*"></textarea>
         <div class="row2">
           <div>
@@ -2153,6 +2154,7 @@
   <section class="card p4static changelog" aria-label="Changelog">
     <h2><span class="step">🆕</span> Changelog — kya naya hai</h2>
     <ul>
+      <li><b>v4.9.1 — Demo Label Fix:</b> “Demo caption (not AI-generated)” label ab caption textbox ke bilkul upar hamesha nazar aata hai — Captions section khula rehta hai taake label band panel ke andar chhupa na rahe; user khud captions edit kare ya AI captions chal jayein to label khud hat jata hai. Roman Urdu hero mein ghusne wala akela “ka” (maslan “effects ka laga”, “styles ka · 36”) bhi khatam — ab “effects laga deta hai” aur “180 caption styles · 36 trending viral” saaf parha jata hai. Baaki sab waisa hi, sab free aur on-device.</li>
       <li><b>v4.9 — Language Fix:</b> English/Roman Urdu toggle ab idempotent hai — har text apni asal (original) string se translate hota hai, already-translated text dobara translate nahi hota, is liye “ka ka ka” jaisi corruption aur har toggle par alfaaz barhna khatam; EN → Roman Urdu → EN par English bilkul waisa hi wapas aata hai. Demo caption label ab textbox ke bilkul upar saaf “Demo caption (not AI-generated)” likha aata hai, caption self-test similarity word-error based hai (extra/garbled alfaaz score kam karte hain, garbled = PARTIAL), sample load par duplicate toast khatam, sub-score labels zyada saaf, exported hook top safe inset ke andar, aur Standard engine ki pehli export size ceiling kam aur imaandaar hai.</li>
       <li><b>v4.8 — Demo Polish:</b> sample demo ko khud user ban kar test karke fix — export size estimate ab asal engine/bitrate se ceiling batata hai (jhoota ±20% khatam, Fast MP4 unavailable ho to naam bhi nahi aata, pichle export se calibrate hota hai); English/Roman Urdu dono mode mein toasts, checklist aur recent plans usi language mein (duplicate “banayein banayein” khatam); choti video par capped score saaf “capped” likha aata hai, sub-scores asal signals rehte hain aur virality vs hook score ka farq samjhaya gaya hai; prefilled caption “Demo caption (not AI)” labelled hai, style tiles aap ke asal caption text par chalte hain aur sirf hover/selected animate hota hai; sample video ke andar ke bare alfaaz hata diye (hook/caption se takrate thay) aur rang gehre kar diye taake export washed-out na lage; caption self-test expected vs heard + similarity % + asal stage times dikhata hai, garbled transcript par PASS nahi kehta, aur model cached hai ya nahi pehle bata deta hai. Saare features wahi, sab free aur on-device.</li>
       <li><b>v4.7 — Review Fix:</b> khud user ban kar deep review ke baad fix — (1) <b>AI captions:</b> “cross attentions” timestamp error par khud segment timestamps, phir bina-timestamp estimated timing par retry; Autopilot ab captions ka jhoota dawa nahi karta, demo caption text saaf labelled hai aur edit kiye baghair export mein nahi jata. (2) <b>Clips:</b> sample/short video par bhi kam az kam 3 alag clips guaranteed (5–10 lambi par), choti clip ka score capped (95 kabhi nahi), 15s se choti video par warning. (3) <b>Language:</b> English mode mein poora interface English, Roman Urdu mode mein Roman Urdu — default English. (4) Saaf interface: step numbering theek, version badge ek dafa, Export video se pehle disabled, desktop par preview + clips side by side, sahi estimates, Fast MP4 availability pehle check, toasts khud band, ek hi error card, gallery autoplay max 4, Whisper Tiny default, exported video ka pehla frame black nahi, batch thumbnails baray, safe-zone labels preview-only. Saare features wahi, sab free aur on-device. Copy-protection halki aur imaandaar hai: copyright notice, tool UI par right-click/selection band (inputs aur SEO text par nahi) — lekin client-side code browser mein hamesha dekha ja sakta hai, ye lock nahi, sirf respect ki request hai; site copy karne ke bajaye link share karein.</li>
@@ -13060,7 +13062,7 @@ lfInit();
    Rule wahi hai: tool khud best tareeqa dhoondh kar laga deta hai, poochta nahi —
    direct/Drive/Dropbox link seedha load, platform link par imaandaar guide,
    bari file par khud rok kar best mashwara, user phir bhi override kar sakta hai. */
-var LK_VERSION = "v4.9 · Language Fix";
+var LK_VERSION = "v4.9.1 · Demo Label Fix";
 var lkAbort = null, lkBusy = false, lkForceLarge = false;
 var LK_GUIDES = {
   youtube: [
@@ -16710,7 +16712,7 @@ cz48Sweep();
 
 CZ48_PAIRS.push(
 ["Ho gaya! ","Done! "],
-["s ka ","s "],
+["s ka clip","s clip"],["s ka vertical","s vertical"],["s ka 9:16","s 9:16"],["s ka 4:5","s 4:5"],["s ka 1:1","s 1:1"],["s ka 16:9","s 16:9"],
 [" clip tayyar hai ("," clip is ready ("],
 ["Fast MP4 is browser mein nahi chala, standard export use hua.",
  "Fast MP4 did not run in this browser; standard export was used."],
@@ -16758,6 +16760,9 @@ CZ48_PAIRS.push(
  ") — normalize stays on and applies at export where possible."],
 ["current range rakha (","keeping current range ("],
 ["Demo caption (AI se nahi bana)","Demo caption (not AI-generated)"],
+["Ye free tool share karein","Share this free tool"],
+["Is tool ka public link copy karein","Copy the public link of this tool"],
+["Video file choose karein","Choose a video file"],
 ["🔗 Video link lagayein","🔗 Add a video link"],
 ["Video kahin se bhi page par ","Anywhere on the page: "],
 [" karein ya "," or "],[" video · saare tools dhoondhne ke liye "," a video · to find every tool, press "],
@@ -17189,6 +17194,51 @@ window.ClipZyloLanguageFix = { version:"v4.9",
   similarity:cz48Similarity, roundTripCheck:cz49RoundTrip,
   force:cz49Force, enforce:cz49Enforce };
 cz49SampleLabel();
+
+/* ================= v4.9.1 · Demo Label Fix =================
+   The demo-caption label sat inside the collapsed Captions group/card, so it
+   was in the DOM but never visible. Now: the label is static HTML directly
+   above the caption textbox, and whenever it is showing (demo/placeholder
+   caption, until the user edits or AI captions run) its ancestors are opened
+   so it is visibly rendered. A light sync interval keeps it correct after
+   AI captions / edits without fighting a manual collapse. */
+function cz491ExposeCaptions(){
+  var box = $("capText"); if(!box) return;
+  var el = box.parentElement;
+  while(el && el !== document.body){
+    if(el.tagName === "DETAILS") el.open = true;
+    if(el.classList && el.classList.contains("closed")){
+      el.classList.remove("closed");
+      var tg = el.querySelector(".cardToggle");
+      if(tg){ tg.textContent = "▾"; tg.setAttribute("aria-expanded", "true"); }
+      if(el._p4SetClosed) el._p4SetClosed(false);
+    }
+    el = el.parentElement;
+  }
+}
+var cz491PrevDemoNote = cz47DemoNote, cz491Syncing = false;
+cz47DemoNote = function(){
+  cz491PrevDemoNote();
+  var box = $("capText"), note = $("cz47DemoNote");
+  if(!box || !note) return;
+  if(note.nextSibling !== box) box.parentNode.insertBefore(note, box);
+  var showing = note.style.display !== "none" && !!note.textContent.trim();
+  if(showing && !cz491Syncing) cz491ExposeCaptions();
+};
+cz47DemoNote();
+setInterval(function(){
+  if(document.hidden) return;
+  cz491Syncing = true;
+  try{ cz47DemoNote(); }catch(e){}
+  cz491Syncing = false;
+}, 1200);
+if(window.ClipZyloReviewFix) window.ClipZyloReviewFix.version = "v4.9.1";
+if(window.ClipZyloDemoPolish) window.ClipZyloDemoPolish.version = "v4.9.1";
+if(window.ClipZyloLanguageFix) window.ClipZyloLanguageFix.version = "v4.9.1";
+window.ClipZyloDemoLabelFix = { version:"v4.9.1", expose:cz491ExposeCaptions,
+  label:function(){ var n = $("cz47DemoNote");
+    return n ? { text:n.textContent, visible:n.style.display !== "none" &&
+      !!(n.offsetWidth || n.offsetHeight || n.getClientRects().length) } : null; } };
 
 parseCaptions();
 syncRangeUI();
