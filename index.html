@@ -872,7 +872,7 @@
 <video id="src" class="srVideo" playsinline preload="auto"></video>
 <div class="wrap">
   <nav class="p4bar" aria-label="Quick actions">
-    <span class="p4brand"><span class="mark">▶</span>ClipZylo <span class="verPill" title="ClipZylo version">v4.8 · Demo Polish</span></span>
+    <span class="p4brand"><span class="mark">▶</span>ClipZylo <span class="verPill" title="ClipZylo version">v4.9 · Language Fix</span></span>
     <ol class="p4steps" id="p4Steps" aria-label="Progress">
       <li data-step="1" class="active"><i>1</i><span>Add video</span></li><li class="sep" aria-hidden="true"></li>
       <li data-step="2"><i>2</i><span>Edit / Autopilot</span></li><li class="sep" aria-hidden="true"></li>
@@ -929,11 +929,11 @@
     </div>
     <div class="privacy">🔒 <b>Private by design:</b> your video never leaves your device — no upload, no server. Isi liye hamesha free hai.</div>
       <div class="p4heroRow">
-      <button class="btn violet" id="sampleDemoBtn" type="button">🎬 Try sample demo — bina file ke test karein</button>
+      <button class="btn violet" id="sampleDemoBtn" type="button">🎬 Try sample demo — test without a file</button>
       <button class="btn ghost" id="tourBtn" type="button">🧭 1-minute tour</button>
-      <button class="btn" id="heroLinkBtn" type="button">🔗 Video link lagayein</button>
-      <span class="hint">Video kahin se bhi page par <b>drag-drop</b> karein ya <b>paste (Ctrl+V)</b> karein ·
-        saare tools dhoondhne ke liye <b>Ctrl/⌘+K</b> dabayein.</span>
+      <button class="btn" id="heroLinkBtn" type="button">🔗 Add a video link</button>
+      <span class="hint">Anywhere on the page: <b>drag-drop</b> or <b>paste (Ctrl+V)</b> a video ·
+        to find every tool, press <b>Ctrl/⌘+K</b>.</span>
     </div>
     <div class="supportBadges" id="supportBadges" aria-label="Your browser feature support"></div>
   </header>
@@ -1286,7 +1286,7 @@
         </div>
         <label class="f">🎨 Caption style library — <span id="styleCount">180 styles</span>, hover / tap par demo khud chalta hai</label>
         <div class="styleTools">
-          <input type="search" id="styleSearch" placeholder="🔍 Style search karein… (neon, karaoke, gold)" aria-label="Search caption styles"
+          <input type="search" id="styleSearch" placeholder="🔍 Search styles… (neon, karaoke, gold)" aria-label="Search caption styles"
             style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:46px;width:100%">
           <button class="btn ghost" id="randomStyleBtn" type="button">🎲 Random</button>
           <button class="btn ghost" id="favStyleBtn" type="button">☆ Favorite</button>
@@ -2037,7 +2037,7 @@
 
     <h2>How it works — long video to viral Short in 4 steps</h2>
     <ol class="steps">
-      <li><b>Choose your video — file ya link.</b> Drop a podcast, gameplay, lecture or news video you own, or paste a direct video, Google Drive or Dropbox link in the 🔗 Video link panel and it loads on your device. Nothing is uploaded to any server.</li>
+      <li><b>Choose your video — file or link.</b> Drop a podcast, gameplay, lecture or news video you own, or paste a direct video, Google Drive or Dropbox link in the 🔗 Video link panel and it loads on your device. Nothing is uploaded to any server.</li>
       <li><b>Tap Autopilot.</b> “Make Best Clip” finds the strongest moment and applies the recommended style, hook, silence removal, loudness and effects itself — watch the live checklist, STOP anytime, or change any setting afterwards. Prefer manual? Use virality-scored candidates, prompt-to-clip, or trim with keyboard shortcuts.</li>
       <li><b>Style it your way.</b> Adjust the autopilot result, tap a template pack, turn on face tracking or background blur, pick a filter, add AI voiceover, B-roll and your brand kit — or skip the camera entirely with faceless mode.</li>
       <li><b>Export and post.</b> Choose a platform preset (Shorts, TikTok, Reels, LinkedIn, X), export fast MP4, or batch-export all candidate clips as one ZIP with posting packs, then schedule in the planner.</li>
@@ -2153,6 +2153,7 @@
   <section class="card p4static changelog" aria-label="Changelog">
     <h2><span class="step">🆕</span> Changelog — kya naya hai</h2>
     <ul>
+      <li><b>v4.9 — Language Fix:</b> English/Roman Urdu toggle ab idempotent hai — har text apni asal (original) string se translate hota hai, already-translated text dobara translate nahi hota, is liye “ka ka ka” jaisi corruption aur har toggle par alfaaz barhna khatam; EN → Roman Urdu → EN par English bilkul waisa hi wapas aata hai. Demo caption label ab textbox ke bilkul upar saaf “Demo caption (not AI-generated)” likha aata hai, caption self-test similarity word-error based hai (extra/garbled alfaaz score kam karte hain, garbled = PARTIAL), sample load par duplicate toast khatam, sub-score labels zyada saaf, exported hook top safe inset ke andar, aur Standard engine ki pehli export size ceiling kam aur imaandaar hai.</li>
       <li><b>v4.8 — Demo Polish:</b> sample demo ko khud user ban kar test karke fix — export size estimate ab asal engine/bitrate se ceiling batata hai (jhoota ±20% khatam, Fast MP4 unavailable ho to naam bhi nahi aata, pichle export se calibrate hota hai); English/Roman Urdu dono mode mein toasts, checklist aur recent plans usi language mein (duplicate “banayein banayein” khatam); choti video par capped score saaf “capped” likha aata hai, sub-scores asal signals rehte hain aur virality vs hook score ka farq samjhaya gaya hai; prefilled caption “Demo caption (not AI)” labelled hai, style tiles aap ke asal caption text par chalte hain aur sirf hover/selected animate hota hai; sample video ke andar ke bare alfaaz hata diye (hook/caption se takrate thay) aur rang gehre kar diye taake export washed-out na lage; caption self-test expected vs heard + similarity % + asal stage times dikhata hai, garbled transcript par PASS nahi kehta, aur model cached hai ya nahi pehle bata deta hai. Saare features wahi, sab free aur on-device.</li>
       <li><b>v4.7 — Review Fix:</b> khud user ban kar deep review ke baad fix — (1) <b>AI captions:</b> “cross attentions” timestamp error par khud segment timestamps, phir bina-timestamp estimated timing par retry; Autopilot ab captions ka jhoota dawa nahi karta, demo caption text saaf labelled hai aur edit kiye baghair export mein nahi jata. (2) <b>Clips:</b> sample/short video par bhi kam az kam 3 alag clips guaranteed (5–10 lambi par), choti clip ka score capped (95 kabhi nahi), 15s se choti video par warning. (3) <b>Language:</b> English mode mein poora interface English, Roman Urdu mode mein Roman Urdu — default English. (4) Saaf interface: step numbering theek, version badge ek dafa, Export video se pehle disabled, desktop par preview + clips side by side, sahi estimates, Fast MP4 availability pehle check, toasts khud band, ek hi error card, gallery autoplay max 4, Whisper Tiny default, exported video ka pehla frame black nahi, batch thumbnails baray, safe-zone labels preview-only. Saare features wahi, sab free aur on-device. Copy-protection halki aur imaandaar hai: copyright notice, tool UI par right-click/selection band (inputs aur SEO text par nahi) — lekin client-side code browser mein hamesha dekha ja sakta hai, ye lock nahi, sirf respect ki request hai; site copy karne ke bajaye link share karein.</li>
       <li><b>v4.6 — Clip Frames:</b> do maslay fix — (1) <b>clips ab hamesha more than one milte hain:</b> candidate finder duration ke hisaab se <b>5–10 alag best clips</b> deta hai (non-overlapping, varied moments, score ke saath); bohot choti video par jitne alag clips honestly ban sakte hain utne, wajah saaf likhi hui. Autopilot best khud chunta hai lekin list mein saare clips rehte hain, batch factory saare export karta hai. (2) <b>har clip card par asal first frame:</b> video ko clip ke start par seek karke canvas se frame capture hota hai (9:16 crop), lazy progress ke saath, cache ke saath — clip ki jagah “9:16” likha hua placeholder ab kabhi nahi aayega; frame na mil sakay to gradient + start time dikhega. Preview wala khaali frame bhi ab ratio text ki jagah play mark dikhata hai. Card par thumbnail, score, time range, duration aur hook line — tap karte hi clip load, selected ring ke saath. Interface waisa hi simple, saare features wahi, sab free aur on-device.</li>
@@ -2990,7 +2991,7 @@ function drawHook(relT){
   });
   boxW += padX*2;
   var boxH = lines.length*lineH + padY*2 - (lineH-fontSize);
-  var x0 = (w-boxW)/2, y0 = canvas.height*0.055;
+  var x0 = (w-boxW)/2, y0 = Math.max(canvas.height*0.08, fontSize*0.9); /* v4.9 safe top inset — hook never clipped */
   var alpha = relT > 1.7 ? clamp((2-relT)/0.3,0,1) : 1;
   var kwColor = state.brandOn ? state.brandHook : (state.capColorOverride ? state.capColor : st.kw);
   ctx.save(); ctx.globalAlpha = alpha;
@@ -13059,7 +13060,7 @@ lfInit();
    Rule wahi hai: tool khud best tareeqa dhoondh kar laga deta hai, poochta nahi —
    direct/Drive/Dropbox link seedha load, platform link par imaandaar guide,
    bari file par khud rok kar best mashwara, user phir bhi override kar sakta hai. */
-var LK_VERSION = "v4.8 · Demo Polish";
+var LK_VERSION = "v4.9 · Language Fix";
 var lkAbort = null, lkBusy = false, lkForceLarge = false;
 var LK_GUIDES = {
   youtube: [
@@ -16331,7 +16332,8 @@ cz45SelfTest = function(){
       setLast(cz48T("✔ Stage 3 · Transcribe finished in ","✔ Stage 3 · Transcribe mukammal ") + secs() + "s");
       line(cz48T("Expected: “","Expected: “") + CZ48_EXPECTED + "”");
       line(cz48T("Heard:    “","Suna:     “") + (heard || cz48T("(empty)","(khaali)")) + "”");
-      line(cz48T("Similarity: ","Similarity: ") + sim + "% · " +
+      line(cz48T("Similarity (word-error based — extra/garbled words lower it): ",
+                 "Similarity (word-error based — extra/garbled alfaaz kam karte hain): ") + sim + "% · " +
         cz48T("total ","kul ") + ((performance.now() - tAll) / 1000).toFixed(1) + "s");
       if(sim >= 60){
         line(cz48T("✅ Self-test PASS — the caption pipeline works on this device. Now tap AI Auto Captions on your video; if it struggles there, the cause is the video's audio/language, not the tool.",
@@ -16720,6 +16722,473 @@ CZ48_PAIRS.push(
 cz48Sweep();
 window.ClipZyloDemoPolish = { version:"v4.8", estimate:lfExportEstimate,
   dyn:cz48Dyn, similarity:cz48Similarity };
+
+/* ================= v4.9 · Language Fix =================
+   Root cause of the "ka ka ka" corruption: the v4.7/v4.8 sweeps re-translated
+   already-translated DOM text on every MutationObserver pass, and pairs whose
+   target contains their source (e.g. "Sample demo" -> "Try sample demo")
+   accumulated a word on every pass, persisting across toggles.
+   Fix, three layers:
+   1) Translation is now single-pass simultaneous longest-match: emitted text
+      is never rescanned, and already-translated target phrases are protected.
+   2) Every text node / placeholder / aria-label / title keeps BOTH language
+      forms, computed once from the original string. Toggling sets the stored
+      form for that language — it never re-translates live DOM text, so
+      EN -> Roman Urdu -> EN returns byte-identical English.
+   3) Genuine dynamic/state changes re-register from their new original;
+      sweep drift on static text is restored to the stored original.
+   Plus: demo-caption label above the textbox, WER self-test similarity,
+   duplicate sample toast removal, sub-score contrast, lower Standard-engine
+   first-export ceiling. Interface + features unchanged. */
+
+/* residual Roman Urdu fragments seen in English mode (checklist/sample/search) */
+CZ48_PAIRS.push(
+["🔍 Style search karein… (neon, karaoke, gold)","🔍 Search styles… (neon, karaoke, gold)"],
+["🎬 Sample demo try karein — bina file ke test karein","🎬 Try sample demo — test without a file"],
+["Khamoshi kaat kar ","Cut silence and saved "],["s bachaye.","s."],
+[" Face data mojood hai — captions face se bachenge."," Face data is present — captions will avoid the face."],
+[" Frame section mein “Analyze faces” dabayein to captions asal face se bhi bachenge.",
+ " Tap “Analyze faces” in the Frame section so captions avoid the real face too."],
+[") thumbnail mein lag gaya — Thumbnail section se PNG download karein.",
+ ") is set as the thumbnail — download the PNG from the Thumbnail section."],
+["(Urdu transcript dekh kar Urdu style)","(Urdu style chosen from the Urdu transcript)"],
+[" Filler removal ke liye transcript chahiye — AI captions (AI captions section) ke baad on ho jayega.",
+ " Filler removal needs a transcript — it turns on after AI captions (AI captions section)."],
+[") — normalize phir bhi on hai, export par lag jayega jahan mumkin ho.",
+ ") — normalize stays on and applies at export where possible."],
+["current range rakha (","keeping current range ("],
+["Demo caption (AI se nahi bana)","Demo caption (not AI-generated)"],
+["🔗 Video link lagayein","🔗 Add a video link"],
+["Video kahin se bhi page par ","Anywhere on the page: "],
+[" karein ya "," or "],[" video · saare tools dhoondhne ke liye "," a video · to find every tool, press "],
+["Plan khaali hai — pehla clip add karein.","Plan is empty — add your first clip."],
+["Plan khaali hai — pehle clip add karein, phir calendar file bane gi.",
+ "Plan is empty — add a clip first, then the calendar file is made."],
+["Sirf jab Base select karein","Only when Base is selected"],
+["ya bohat lambi file par Large File Mode khud on ho jata hai — preview stream hota hai, scan sampled chunks mein (scanned % + STOP, partial results usable), Whisper captions sirf selected clip range ke 30-second chunks mein (partial transcript + resume). Poori file RAM mein decode nahi hoti. Phir bhi browser RAM asal hadd hai: desktop Chrome best hai, 2 GB se bari file kamzor phone par ruk sakti hai — wahan pehle chhota range trim karein.",
+ "or a very long file turns Large File Mode on automatically — preview streams, scan samples chunks (scanned % + STOP, partial results usable), Whisper captions run only on your selected clip range in 30-second chunks (partial transcript + resume). The whole file is never decoded into RAM. Browser RAM is still the ceiling: desktop Chrome is best, and files over 2 GB may fail on weak phones — trim a short range first there."],
+[" pehli dafa model download karte hain (Tiny ≈40 MB, Base zyada) aur aap ke device par chalte hain — slow phone par waqt lagega, aur Urdu/Hindi mein ghaltiyan ho sakti hain, transcript check karke edit kar lein. Internet sirf model download ke liye chahiye, video upload kabhi nahi hoti.",
+ " download a model the first time (Tiny ≈40 MB, Base more) and run on your device — slow phones take a while, and Urdu/Hindi can have mistakes, so check and edit the transcript. Internet is only needed for the model download; your video never uploads."],
+[" chhoti file par awaaz decode hoti hai; bari/lambi file par sirf selected clip range ka chhota audio segment capture hota hai (chunked) — poori file decode nahi hoti, is liye ye steps bari file par bhi chalte hain. Range capture real-time hai, lamba clip matlab zyada waqt.",
+ " on small files audio decodes directly; on large/long files only a small audio segment of the selected clip range is captured (chunked) — the whole file is never decoded, so these steps work on big files too. Range capture is real-time; a longer clip means more time."],
+[" chhota MediaPipe model (~250 KB) pehli dafa download karta hai. Face na mile ya model load na ho to motion-based crop fallback lagta hai aur status mein saaf likha aata hai. Clip badlein to dobara analyze karein.",
+ " downloads a small MediaPipe model (~250 KB) the first time. If no face is found or the model cannot load, a motion-based crop fallback applies and the status says so clearly. Re-analyze after changing the clip."],
+[" har clip real-time render karta hai — 5 clips matlab lagbhag 5 clips jitna waqt. ZIP ke liye chhoti si library (JSZip) pehli dafa download hoti hai; na mile to har clip alag download ho jata hai.",
+ " renders every clip in real time — 5 clips take about 5 clip-lengths. A small ZIP library (JSZip) downloads the first time; if unavailable, clips download individually."],
+[" sirf un browsers mein chalta hai jo WebCodecs + AAC encode support karein (aam taur par desktop Chrome/Edge). Na chale to tool khud standard export par aa jata hai aur format saaf likh deta hai — kabhi khaali file nahi deta.",
+ " only runs in browsers that support WebCodecs + AAC encoding (usually desktop Chrome/Edge). If it cannot run, the tool falls back to standard export itself and labels the format clearly — never an empty file."],
+["Pehle AI auto-captions wale step mein ","First, in the AI auto-captions step, tap "],
+[" dabayein — sample awaaz se poori pipeline (audio → model → transcribe) check hokar pass/fail stage saaf dikh jayega. Self-test pass ho aur apni video par captions na banein to wajah video ki hai: awaaz khaamosh/bohat halki hai, clip range mein bolna nahi hai, ya language mismatch hai — tool ab ye wajah laal error card mein exact stage aur fix ke saath batata hai, ek-tap Retry bhi wahi hai. Halki awaaz khud boost ho jati hai, model download ka % aur cache status dikhta hai, Base fail/weak device par Tiny khud lag jata hai, WebGPU na chale to WASM khud, aur transcript khaali aaye to alternate language se khud dobara try hota hai. Phir bhi na ho to manual captions ya SRT/VTT import hamesha chalega.",
+ " — sample speech checks the full pipeline (audio → model → transcribe) and shows pass/fail per stage clearly. If the self-test passes but your video gets no captions, the cause is the video: silent/very quiet audio, no speech in the clip range, or a language mismatch — the tool now shows that reason in a red error card with the exact stage, a fix and one-tap Retry. Quiet audio boosts itself, model download % and cache status show, Tiny auto-applies if Base fails or the device is weak, WASM auto-applies without WebGPU, and an empty transcript retries in an alternate language. Manual captions or SRT/VTT import always work as a fallback."],
+["Humari baat par yaqeen zaroori nahi, khud check karein:","Do not take our word for it — verify it yourself:"],
+["Khud verify karein — video upload nahi hoti","Verify it yourself — your video never uploads"],
+[" page load hone ke baad internet band kar dein — clipping, captions style aur export phir bhi chalte hain (sirf pehli dafa AI model download ke liye net chahiye).",
+ " after the page loads, turn the internet off — clipping, caption styles and export still work (net is only needed for the first AI model download)."],
+[" page load hone ke baad internet band kar dein — clipping, captions style and export phir bhi chalte hain (sirf pehli dafa AI model download ke liye net chahiye).",
+ " after the page loads, turn the internet off — clipping, caption styles and export still work (net is only needed for the first AI model download)."],
+[" computer par browser DevTools → Network kholein, phir video choose karke export karein — aap ki video ki koi upload request nazar nahi aayegi.",
+ " on a computer, open browser DevTools → Network, then choose a video and export — you will see no upload request for your video."],
+["Ek hi exception, aap ke control mein:","One exception, in your control:"],
+[" agar aap apni free Gemini key laga kar hooks/translation maangein to sirf woh ",
+ " if you add your free Gemini key and ask for hooks/translation, only that "],
+[" Google ko jata hai — video kabhi nahi. Key na lagayein to kuch bhi bahar nahi jata.",
+ " goes to Google — never the video. Without a key, nothing leaves your device."],
+/* limits item split by <b>Large File Mode</b> — per-node fragments */
+[" 100 MB se bari (kamzor device par 50 MB+) ya bohat lambi file par ",
+ " files over 100 MB (50 MB+ on weak devices) or a very long file turn "],
+[" 100 MB or larger (50 MB+) ya bohat lambi file par ",
+ " files over 100 MB (50 MB+ on weak devices) or a very long file turn "],
+[" khud on ho jata hai — preview stream hota hai, scan sampled chunks mein (scanned % + STOP, partial results usable), Whisper captions sirf selected clip range ke 30-second chunks mein (partial transcript + resume). Poori file RAM mein decode nahi hoti. Phir bhi browser RAM asal hadd hai: desktop Chrome best hai, 2 GB se bari file kamzor phone par ruk sakti hai — wahan pehle chhota range trim karein.",
+ " on automatically — preview streams, scan samples chunks (scanned % + STOP, partial results usable), Whisper captions run only on your selected clip range in 30-second chunks (partial transcript + resume). The whole file is never decoded into RAM. Browser RAM is still the ceiling: desktop Chrome is best, and files over 2 GB may fail on weak phones — trim a short range first there."]
+);
+
+/* ---------- layer 1: idempotent single-pass translation ---------- */
+var cz49PrepCache = {};
+function cz49Prep(id, pairs, fi, ti, minLen){
+  var key = id + ":" + fi + ":" + ti + ":" + minLen;
+  if(cz49PrepCache[key]) return cz49PrepCache[key];
+  var list = [];
+  pairs.forEach(function(p){
+    var from = p[fi], to = p[ti];
+    if(from && to && from !== to && from.length >= minLen)
+      list.push([from, to, to.indexOf(from) !== -1]);
+  });
+  list.sort(function(a, b){ return b[0].length - a[0].length; });
+  cz49PrepCache[key] = list;
+  return list;
+}
+function cz49ApplyPairs(str, list){
+  var out = str.replace(/[\uE000\uE001]/g, ""), placeholders = [];
+  /* protect already-translated phrases whose target contains their source,
+     so a second pass can never grow them ("Try Try sample demo") */
+  list.forEach(function(p){
+    if(p[2] && out.indexOf(p[1]) !== -1){
+      var ph = "\uE000" + placeholders.length + "\uE001";
+      placeholders.push(p[1]);
+      out = out.split(p[1]).join(ph);
+    }
+  });
+  var byChar = {}, any = false;
+  list.forEach(function(p){
+    if(out.indexOf(p[0]) !== -1){
+      any = true;
+      (byChar[p[0][0]] = byChar[p[0][0]] || []).push(p);
+    }
+  });
+  if(any){
+    var res = "", i = 0;
+    while(i < out.length){
+      var cand = byChar[out[i]], hit = null;
+      if(cand) for(var j = 0; j < cand.length; j++){
+        if(out.substr(i, cand[j][0].length) === cand[j][0]){ hit = cand[j]; break; }
+      }
+      if(hit){ res += hit[1]; i += hit[0].length; }
+      else { res += out[i]; i++; }
+    }
+    out = res;
+  }
+  placeholders.forEach(function(to, idx){
+    out = out.split("\uE000" + idx + "\uE001").join(to);
+  });
+  return out;
+}
+function cz49ApplyRx(out, rxList){
+  rxList.forEach(function(pr){
+    var rep = pr[1], ph = null;
+    if(rep && rep.indexOf("$") === -1 && out.indexOf(rep) !== -1){
+      ph = "\uE000R\uE001";
+      out = out.split(rep).join(ph);
+    }
+    out = out.replace(pr[0], rep);
+    if(ph) out = out.split(ph).join(rep);
+  });
+  return out;
+}
+var cz49RxEn = CZ48_RX.filter(function(pr, i){ return i % 2 === 0; });
+var cz49RxUr = CZ48_RX.filter(function(pr, i){ return i % 2 === 1; });
+
+cz47TranslateStr = function(str, frag){
+  if(!str || !str.trim()) return str;
+  var lead = (str.match(/^\s*/) || [""])[0], trail = (str.match(/\s*$/) || [""])[0];
+  var core = str.trim().replace(/\s+/g, " "), en = cz47Lang !== "ur", i, pair;
+  if(en && CZ47_EN[core]) return lead + CZ47_EN[core] + trail;
+  for(i = 0; i < CZ47_PAIRS.length; i++){
+    pair = CZ47_PAIRS[i];
+    if(core === pair[0] || core === pair[1])
+      return lead + (en ? pair[0] : pair[1]) + trail;
+  }
+  var out = cz49ApplyPairs(core, cz49Prep("47", CZ47_PAIRS, en ? 1 : 0, en ? 0 : 1, 14));
+  if(en) out = cz49ApplyRx(out, CZ47_PATTERNS);
+  return lead + out + trail;
+};
+cz48Dyn = function(str){
+  if(!str || typeof str !== "string") return str;
+  var out = cz48Norm(str), en = cz47Lang !== "ur";
+  out = cz49ApplyPairs(out, cz49Prep("48", CZ48_PAIRS, en ? 0 : 1, en ? 1 : 0, 1));
+  out = cz49ApplyRx(out, en ? cz49RxEn : cz49RxUr);
+  if(en) out = cz49ApplyRx(out, CZ47_PATTERNS);
+  out = out.replace(/\b(banayein|karein|lagayein|dabayein|chunein|likhein|dekhein)(\s+\1\b)+/gi, "$1");
+  if(en){
+    out = out.replace("below the Caption self-test below checks", "the Caption self-test below checks");
+    out = out.replace("and below the ", "and the ");
+    out = out.replace("ZIP download download", "ZIP download");
+    out = out.replace(" download. No candidates?", ". No candidates?");
+  }
+  return out;
+};
+
+/* translate one original string into a language (cached; never from live DOM) */
+var cz49Cache = (typeof Map !== "undefined") ? new Map() : null;
+function cz49ToLang(str, lang){
+  if(!str || !str.trim() || str.trim().length < 2) return str;
+  var key = lang + "\u0001" + str;
+  if(cz49Cache && cz49Cache.has(key)) return cz49Cache.get(key);
+  var saved = cz47Lang, out;
+  cz47Lang = lang;
+  try{
+    /* both orders: fragment pairs in one layer can break long exact pairs in
+       the other, so keep whichever result has fewer wrong-language markers */
+    var marks = lang === "en"
+      ? /\b(karein|lagayein|dabayein|chahiye|mein|par|hai|hain|nahi|bhi|aur|khud|bari|chhota|saaf|phir|wahan|is liye|ho jata|ho jayega|chalte|aata|jata)\b/gi
+      : /\b(the|and|your|you|with|for|this|that|will|from|only|first|then|when|into|over|after|before)\b/gi;
+    var score = function(s){ var m = s.match(marks); return m ? m.length : 0; };
+    /* earlier sweeps may have half-translated fragments ("aur" -> "and"),
+       breaking long exact pairs; try un-half-translating as a candidate */
+    var cands = [str];
+    if(lang === "en"){
+      cands.push(str.replace(/ and /g, " aur "));
+      cands.push(str.replace(/ or /g, " ya "));
+    }
+    out = null;
+    cands.forEach(function(c){
+      [cz48Dyn(cz47TranslateStr(c, true)),
+       cz47TranslateStr(cz48Dyn(c), true)].forEach(function(r){
+        if(out === null || score(r) < score(out)) out = r;
+      });
+    });
+  }
+  catch(e){ out = str; }
+  cz47Lang = saved;
+  if(cz49Cache){
+    if(cz49Cache.size > 6000) cz49Cache.clear();
+    cz49Cache.set(key, out);
+  }
+  return out;
+}
+
+/* ---------- layer 2: stored originals for every text node / attribute ---------- */
+var CZ49_SKIP = "#transcriptBox,.sname,.chook,.seo,.changelog,.demoScene,#cz47DemoNote," +
+  "#exportEstimate,#cz48SelfTestNote,#sampleDemoBtn,script,style,textarea,[contenteditable]";
+var CZ49_DYN = ".msg,.toast,#apSteps,#apSummary,.capDiag,.recNote,.linkMsg," +
+  ".emptyState,#scanMsg,#candThumbMsg,#batchMsg,#formatMsg,#whisperMsg,#candList," +
+  "#jgRecent,#toasts,.cand,.batchRow,#whisperRecMsg,#styleInfo,#deviceBadgeHero," +
+  ".supportBadges,#lfStatus,#capSelfTestMsg,#waveHint";
+var cz49Nodes = new WeakMap(), cz49Attrs = new WeakMap(), cz49Busy = false;
+function cz49SkipNode(node){
+  var p = node.parentElement;
+  if(!p || /SCRIPT|STYLE|TEXTAREA/.test(p.tagName)) return true;
+  return !!(p.closest && p.closest(CZ49_SKIP));
+}
+function cz49Register(node, lang){
+  var cur = node.nodeValue;
+  if(!cur || !cur.trim()) return null;
+  var other = lang === "ur" ? "en" : "ur", rec = {};
+  /* clean the original into its own language first, so residual fragments
+     present at registration are fixed instead of locked in as "original" */
+  rec[lang] = cz49ToLang(cur, lang);
+  rec[other] = cz49ToLang(rec[lang], other);
+  cz49Nodes.set(node, rec);
+  if(node.nodeValue !== rec[lang]) node.nodeValue = rec[lang];
+  return rec;
+}
+function cz49AttrRegister(el, attr, lang){
+  var v = el.getAttribute(attr);
+  if(!v) return null;
+  var all = cz49Attrs.get(el);
+  if(!all){ all = {}; cz49Attrs.set(el, all); }
+  var other = lang === "ur" ? "en" : "ur", rec = {};
+  rec[lang] = cz49ToLang(v, lang);
+  rec[other] = cz49ToLang(rec[lang], other);
+  all[attr] = rec;
+  if(el.getAttribute(attr) !== rec[lang]) el.setAttribute(attr, rec[lang]);
+  return rec;
+}
+function cz49Walk(fn){
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  var nodes = [], n;
+  while((n = walker.nextNode())) nodes.push(n);
+  nodes.forEach(fn);
+}
+function cz49EachAttr(fn){
+  document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(function(el){
+    if(el.closest && el.closest(".seo")) return;
+    ["placeholder", "aria-label", "title"].forEach(function(attr){
+      if(el.getAttribute(attr)) fn(el, attr);
+    });
+  });
+}
+function cz49SampleLabel(){
+  var btn = $("sampleDemoBtn");
+  if(!btn) return;
+  if(btn.disabled){
+    /* creation progress label updates every frame, so sweeps never settle on
+       it — keep its language in sync here (called on the enforce interval) */
+    var want = cz47Lang === "ur" ? "🎬 Sample ban raha hai… " : "🎬 Creating sample… ";
+    var next = btn.textContent.replace(/🎬 (Sample ban raha hai|Creating sample)… ?/, want);
+    if(next !== btn.textContent) btn.textContent = next;
+    return;
+  }
+  var label = cz47Lang === "ur" ? "🎬 Sample demo try karein" : "🎬 Try sample demo";
+  if(btn.textContent !== label) btn.textContent = label;
+}
+/* toggle: set stored forms, never re-translate what is on screen */
+function cz49Force(lang){
+  cz49Busy = true;
+  try{
+    cz49Walk(function(node){
+      if(cz49SkipNode(node)) return;
+      var rec = cz49Nodes.get(node) || cz49Register(node, lang);
+      if(rec && node.nodeValue !== rec[lang]) node.nodeValue = rec[lang];
+    });
+    cz49EachAttr(function(el, attr){
+      var all = cz49Attrs.get(el), rec = (all && all[attr]) || cz49AttrRegister(el, attr, lang);
+      if(rec && el.getAttribute(attr) !== rec[lang]) el.setAttribute(attr, rec[lang]);
+    });
+  }catch(e){}
+  cz49Busy = false;
+}
+/* layer 3: keep stored originals in sync with genuine changes */
+function cz49Enforce(){
+  if(cz49Busy || document.hidden) return;
+  var lang = cz47Lang, other = lang === "ur" ? "en" : "ur";
+  cz49Busy = true;
+  try{
+    cz49Walk(function(node){
+      if(cz49SkipNode(node)) return;
+      var cur = node.nodeValue;
+      if(!cur || !cur.trim()) return;
+      var rec = cz49Nodes.get(node);
+      if(!rec){ cz49Register(node, lang); return; }
+      if(cur === rec[lang]) return;
+      if(cur === rec[other]){ node.nodeValue = rec[lang]; return; }
+      var p = node.parentElement;
+      var dyn = p && p.closest && p.closest(CZ49_DYN);
+      if(!dyn && cz49ToLang(rec[lang], lang) === cur){
+        node.nodeValue = rec[lang]; /* sweep drift on static text: restore original */
+        return;
+      }
+      cz49Register(node, lang); /* genuine dynamic / state change: new original */
+    });
+    cz49EachAttr(function(el, attr){
+      var all = cz49Attrs.get(el), rec = all && all[attr], cur = el.getAttribute(attr);
+      if(!rec){ cz49AttrRegister(el, attr, lang); return; }
+      if(cur === rec[lang]) return;
+      if(cur === rec[other]){ el.setAttribute(attr, rec[lang]); return; }
+      cz49AttrRegister(el, attr, lang);
+    });
+    cz49SampleLabel();
+  }catch(e){}
+  cz49Busy = false;
+}
+/* register originals in the language the page loaded in */
+cz49Walk(function(node){ if(!cz49SkipNode(node)) cz49Register(node, cz47Lang); });
+cz49EachAttr(function(el, attr){ cz49AttrRegister(el, attr, cz47Lang); });
+if(typeof p3ApplyLang === "function"){
+  var cz49PrevApplyLang = p3ApplyLang;
+  p3ApplyLang = function(lang){
+    lang = lang === "ur" ? "ur" : "en";
+    cz49PrevApplyLang(lang);
+    cz49Force(lang);
+    cz47DemoNote();
+    cz49SampleLabel();
+  };
+}
+var cz49ObsTimer = null;
+try{
+  new MutationObserver(function(){
+    if(cz49Busy) return;
+    clearTimeout(cz49ObsTimer);
+    cz49ObsTimer = setTimeout(cz49Enforce, 250);
+  }).observe(document.body, { childList:true, subtree:true, characterData:true,
+    attributes:true, attributeFilter:["placeholder", "aria-label", "title"] });
+}catch(e){}
+setInterval(cz49Enforce, 3000);
+
+/* ---------- demo caption label: directly above the textbox, unmissable ---------- */
+var cz49PrevDemoNote = cz47DemoNote;
+cz47DemoNote = function(){
+  cz49PrevDemoNote();
+  var box = $("capText"), note = $("cz47DemoNote");
+  if(!box || !note) return;
+  if(note.nextSibling !== box) box.parentNode.insertBefore(note, box);
+  note.style.fontWeight = "700";
+  note.style.color = "#ffd166";
+  note.style.margin = "10px 0 6px";
+  if(note.style.display !== "none" && note.textContent){
+    note.textContent = cz47Lang === "ur"
+      ? note.textContent.replace(/^Demo caption \(AI nahi hai\)/, "Demo caption (AI se nahi bana)")
+      : note.textContent.replace(/^Demo caption \(not AI\)/, "Demo caption (not AI-generated)");
+  }
+};
+cz47DemoNote();
+
+/* ---------- self-test similarity: word-error rate, insertions penalised ---------- */
+cz48Similarity = function(heard){
+  function words(s){
+    return (s || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+  }
+  var exp = words(CZ48_EXPECTED), got = words(heard);
+  if(!got.length || !exp.length) return 0;
+  var prev = [], i, j;
+  for(j = 0; j <= got.length; j++) prev[j] = j;
+  for(i = 1; i <= exp.length; i++){
+    var row = [i];
+    for(j = 1; j <= got.length; j++){
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1,
+        prev[j - 1] + (exp[i - 1] === got[j - 1] ? 0 : 1));
+    }
+    prev = row;
+  }
+  var dist = prev[got.length];
+  return Math.max(0, Math.round(100 * (1 - dist / exp.length)));
+};
+
+/* ---------- toasts: no duplicates, one toast on sample load ---------- */
+if(typeof p4Toast === "function"){
+  var cz49PrevToast = p4Toast, cz49ToastSeen = {};
+  p4Toast = function(msg, type, actions){
+    var key = String(msg || "").replace(/\s+/g, " ").trim().toLowerCase();
+    if(key.indexOf("clipzylo-sample-demo") !== -1) return; /* sample toast follows */
+    var now = Date.now();
+    if(cz49ToastSeen[key] && now - cz49ToastSeen[key] < 4000) return;
+    cz49ToastSeen[key] = now;
+    cz49PrevToast(msg, type, actions);
+  };
+}
+
+/* ---------- Standard engine: lower, honest first-export ceiling ---------- */
+var cz49PrevCeil = cz48CeilMB;
+cz48CeilMB = function(clipDur){
+  var c = cz49PrevCeil(clipDur);
+  if(!cz48LastRatio && /Standard/.test(cz48EngineName())){
+    c.mb *= 0.5;
+    c.vbps = Math.round(c.vbps * 0.5);
+  }
+  return c;
+};
+var cz49PrevEstimate = lfExportEstimate;
+lfExportEstimate = function(clipDur){
+  var r = cz49PrevEstimate(clipDur);
+  if(!cz48LastRatio && /Standard/.test(cz48EngineName()))
+    r.text += cz47Lang === "ur"
+      ? " Standard engine aam taur par bitrate target se kam use karta hai, is liye ceiling kam rakhi hai."
+      : " The Standard engine usually undershoots its bitrate target, so this ceiling is set lower.";
+  return r;
+};
+
+/* ---------- sub-score label contrast ---------- */
+(function cz49Css(){
+  var st = document.createElement("style");
+  st.textContent =
+    ".subScores .ss{color:#f2f5ff!important;font-size:13px;line-height:1.35}" +
+    ".subScores .bar{background:#3d4a6e!important;height:7px}" +
+    ".cand .capNote{color:#ffd166}";
+  document.head.appendChild(st);
+})();
+
+/* ---------- EN -> Roman Urdu -> EN regression check (for probe) ---------- */
+function cz49BodyText(){
+  return document.body.innerText || document.body.textContent || "";
+}
+function cz49RoundTrip(){
+  var orig = cz47Lang;
+  p3ApplyLang("en");
+  var before = cz49BodyText();
+  p3ApplyLang("ur");
+  var ur = cz49BodyText();
+  p3ApplyLang("en");
+  var after = cz49BodyText();
+  if(orig !== "en") p3ApplyLang(orig);
+  var kaKa = /\bka(\s+ka\b){2,}/i.test(ur + " " + after);
+  return { ok: before === after && !kaKa, identical: before === after,
+    kaKa: kaKa, beforeLen: before.length, afterLen: after.length };
+}
+if(window.ClipZyloReviewFix){
+  window.ClipZyloReviewFix.version = "v4.9";
+  window.ClipZyloReviewFix.applyLang = function(l){ p3ApplyLang(l); };
+}
+if(window.ClipZyloDemoPolish){
+  window.ClipZyloDemoPolish.version = "v4.9";
+  window.ClipZyloDemoPolish.dyn = cz48Dyn;
+  window.ClipZyloDemoPolish.similarity = cz48Similarity;
+  window.ClipZyloDemoPolish.estimate = lfExportEstimate;
+}
+window.ClipZyloLanguageFix = { version:"v4.9",
+  applyLang:function(l){ p3ApplyLang(l); },
+  lang:function(){ return cz47Lang; },
+  similarity:cz48Similarity, roundTripCheck:cz49RoundTrip,
+  force:cz49Force, enforce:cz49Enforce };
+cz49SampleLabel();
 
 parseCaptions();
 syncRangeUI();
